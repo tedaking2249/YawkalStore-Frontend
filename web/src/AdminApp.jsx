@@ -1,35 +1,38 @@
 import { useState } from "react";
-import { Routes, Route, NavLink, Link, Navigate } from "react-router-dom";
-import { LayoutDashboard, Package, MessageCircle, Users, LogOut } from "lucide-react";
+import { Routes, Route, NavLink, Link, Navigate, useLocation } from "react-router-dom";
+import { LayoutDashboard, Package, MessageCircle, Users, LogOut, Smartphone, Headphones, Clock, Wallet, Pencil, Trash2 } from "lucide-react";
 import { products } from "../../core/data";
 import { money } from "../../core/logic";
 import { persist, allCustomers } from "./auth";
+import { useChats, preview, shortTime } from "./chatStore";
 import { Chat } from "./Chat";
 import { Chats } from "./Chats";
+import "./admin.css";
 
-const threads = () => { try { return Object.entries(JSON.parse(localStorage.getItem("chats")) || {}); } catch { return []; } };
+const chatLink = email => "/chat?user=" + encodeURIComponent(email);
+const Dot = ({ text }) => <span className="a-dot">{text?.[0]}</span>;
+const Card = ({ title, children }) => <section className="a-card">{title && <h3>{title}</h3>}{children}</section>;
 
 function Dashboard() {
-  const chats = threads();
-  const waiting = chats.filter(([, t]) => t.messages.at(-1).from === "customer");
-  const brands = Object.entries(products.reduce((a, p) => ({ ...a, [p.brand]: (a[p.brand] || 0) + 1 }), {}));
-  const stats = [["Listings", products.length], ["Phones", products.filter(p => p.category === "phone").length],
-    ["Accessories", products.filter(p => p.category === "accessory").length],
-    ["Customers", allCustomers().length], ["Awaiting reply", waiting.length],
-    ["Total listed value", money(products.reduce((s, p) => s + p.price, 0))]];
+  const waiting = Object.entries(useChats()).filter(([, t]) => t.messages.at(-1)?.from === "customer");
+  const count = c => products.filter(p => p.category === c).length;
+  const brands = Object.entries(products.reduce((a, p) => ({ ...a, [p.brand]: (a[p.brand] || 0) + 1 }), {}))
+    .sort((a, b) => b[1] - a[1]);
+  const stats = [["Listings", products.length, Package], ["Phones", count("phone"), Smartphone],
+    ["Accessories", count("accessory"), Headphones], ["Customers", allCustomers().length, Users],
+    ["Awaiting reply", waiting.length, Clock], ["Listed value", money(products.reduce((s, p) => s + p.price, 0)), Wallet]];
   return <>
-    <h2>Dashboard</h2>
-    <div className="stats">{stats.map(([k, v]) => <div key={k} className="card"><small>{k}</small><b>{v}</b></div>)}</div>
-    <div className="cols">
-      <div className="card"><h3>Listings by brand</h3>
-        {brands.map(([b, n]) => <div className="meter" key={b}><span>{b}</span>
-          <i><u style={{ width: `${n / products.length * 100}%` }} /></i>{n}</div>)}
-      </div>
-      <div className="card"><h3>Needs a reply</h3>
+    <div className="a-stats">{stats.map(([label, value, Icon]) =>
+      <div className="a-card a-stat" key={label}><i><Icon size={20} /></i><div><small>{label}</small><b>{value}</b></div></div>)}</div>
+    <div className="a-cols">
+      <Card title="Listings by brand">{brands.map(([b, n]) =>
+        <div className="a-meter" key={b}><span>{b}</span><i><u style={{ width: `${n / products.length * 100}%` }} /></i><b>{n}</b></div>)}</Card>
+      <Card title="Needs a reply">
         {!waiting.length && <p className="empty">You are all caught up.</p>}
-        {waiting.map(([email, t]) => <Link className="row" key={email} to={"/chat?user=" + encodeURIComponent(email)}>
-          <span><b>{t.name}</b><br /><small>{t.messages.at(-1).text}</small></span></Link>)}
-      </div>
+        {waiting.map(([email, t]) => <Link className="a-item" key={email} to={chatLink(email)}>
+          <Dot text={t.name} /><div><b>{t.name}</b><small>{preview(t.messages.at(-1))}</small></div>
+          <small>{shortTime(t.messages.at(-1).at)}</small></Link>)}
+      </Card>
     </div>
   </>;
 }
@@ -55,41 +58,50 @@ function Listings() {
     products.splice(products.indexOf(p), 1);
     refresh();
   };
-  const input = (name, placeholder, type = "text") =>
-    <input name={name} type={type} min="1" placeholder={placeholder} defaultValue={edit?.[name]} required />;
+  const field = (name, label, type = "text") =>
+    <label>{label}<input name={name} type={type} min="1" defaultValue={edit?.[name]} required /></label>;
+  const shown = products.filter(p => `${p.brand} ${p.name}`.toLowerCase().includes(q.toLowerCase()));
   return <>
-    <h2>Listings</h2>
-    <form className="card editor" key={edit?.id || "new"} onSubmit={save}>
-      {input("brand", "Brand")}{input("name", "Model name")}{input("price", "Price (ETB)", "number")}
-      <select name="category" defaultValue={edit?.category}><option value="phone">Phone</option><option value="accessory">Accessory</option></select>
-      <select name="condition" defaultValue={edit?.condition}><option>New</option><option>Used</option></select>
-      <button className="btn">{edit ? "Save changes" : "Add listing"}</button>
-      {edit && <button type="button" onClick={() => setEdit(null)}>Cancel</button>}
-    </form>
-    <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search listings" />
-    {products.filter(p => `${p.brand} ${p.name}`.toLowerCase().includes(q.toLowerCase())).map(p =>
-      <div className="row" key={p.id}>
-        <span>{p.brand} {p.name} <small>{p.condition}</small></span><b>{money(p.price)}</b>
-        <button onClick={() => { setEdit(p); window.scrollTo(0, 0); }}>Edit</button>
-        <button onClick={() => remove(p)}>Delete</button>
+    <Card title={edit ? "Edit listing" : "Add listing"}>
+      <form className="a-form" key={edit?.id || "new"} onSubmit={save}>
+        {field("brand", "Brand")}{field("name", "Model name")}{field("price", "Price (ETB)", "number")}
+        <label>Category<select name="category" defaultValue={edit?.category}><option value="phone">Phone</option><option value="accessory">Accessory</option></select></label>
+        <label>Condition<select name="condition" defaultValue={edit?.condition}><option>New</option><option>Used</option></select></label>
+        <button className="btn">{edit ? "Save changes" : "Add listing"}</button>
+        {edit && <button type="button" onClick={() => setEdit(null)}>Cancel</button>}
+      </form>
+    </Card>
+    <Card>
+      <input className="a-search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search listings" />
+      {!shown.length && <p className="empty">No listings match.</p>}
+      {shown.map(p => <div className="a-item" key={p.id}>
+        <span className="a-swatch" style={{ background: `linear-gradient(150deg, ${p.colors.join(",")})` }} />
+        <div><b>{p.brand} {p.name}</b><small>{p.condition} - {p.category}</small></div>
+        <b>{money(p.price)}</b>
+        <button aria-label="Edit" onClick={() => { setEdit(p); window.scrollTo(0, 0); }}><Pencil size={16} /></button>
+        <button aria-label="Delete" className="a-danger" onClick={() => remove(p)}><Trash2 size={16} /></button>
       </div>)}
+    </Card>
   </>;
 }
 
-const Customers = () => <><h2>Customers</h2>{allCustomers().map(c =>
-  <div className="row" key={c.email}><span><b>{c.name}</b><br /><small>{c.email}</small></span>
-    <Link to={"/chat?user=" + encodeURIComponent(c.email)}>Open chat</Link></div>)}</>;
+const Customers = () => <Card>{allCustomers().map(c =>
+  <div className="a-item" key={c.email}><Dot text={c.name} /><div><b>{c.name}</b><small>{c.email}</small></div>
+    <Link className="btn" to={chatLink(c.email)}>Chat</Link></div>)}</Card>;
 
 export default function AdminApp({ user, logout }) {
   const menu = [["/admin", "Dashboard", LayoutDashboard], ["/admin/listings", "Listings", Package],
     ["/chats", "Messages", MessageCircle], ["/admin/customers", "Customers", Users]];
-  return <div className="admin-shell">
-    <nav className="side">
-      <b className="brand">Store Admin</b>
-      {menu.map(([to, label, Icon]) => <NavLink key={to} to={to} end><Icon size={20} /><span>{label}</span></NavLink>)}
-      <button onClick={logout}><LogOut size={20} /><span>Sign out</span></button>
+  const { pathname } = useLocation();
+  const title = menu.find(m => m[0] === pathname)?.[1] || "Messages";
+  return <div className="a-shell">
+    <nav className="a-side">
+      <strong>Mobile<em>Market</em></strong>
+      {menu.map(([to, label, Icon]) => <NavLink key={to} to={to} end><Icon size={19} /><span>{label}</span></NavLink>)}
+      <button onClick={logout}><LogOut size={19} /><span>Sign out</span></button>
     </nav>
-    <div className="admin-main">
+    <div className="a-main">
+      <header className="a-top"><h1>{title}</h1><Dot text={user.name} /></header>
       <Routes>
         <Route path="/admin" element={<Dashboard />} />
         <Route path="/admin/listings" element={<Listings />} />
