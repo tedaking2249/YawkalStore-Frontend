@@ -25,3 +25,25 @@
  .a-shell .a-main{gap:12px}.a-shell .a-top h1{font-size:22px}
  .a-shell .a-side a,.a-shell .a-side button{padding:7px 2px}
 }
+/* admin mobile pages */
+@media(max-width:760px){
+ .a-shell .a-main{grid-template-columns:minmax(0,1fr);padding-bottom:110px}
+ .a-shell .a-main>*,.a-shell .ex-card,.a-shell .ex-card>*{min-width:0}
+ .a-shell .a-main input:not([type=checkbox]):not([type=range]),.a-shell .a-main select,.a-shell .a-main textarea{width:100%;max-width:100%;min-width:0;font-size:16px}
+
+ .a-shell .lf-bar{flex-direction:column}
+ .a-shell .lf-bar .btn{justify-content:center}
+ .a-shell .a-item:has(>button.a-danger){display:grid;grid-template-columns:48px minmax(0,1fr) 44px 44px;gap:6px 10px}
+ .a-shell .a-item:has(>button.a-danger)>.a-swatch{grid-row:1/3;width:48px;height:48px}
+ .a-shell .a-item:has(>button.a-danger)>div{grid-column:2/-1;overflow-wrap:anywhere}
+ .a-shell .a-item:has(>button.a-danger)>b{grid-column:2}
+ .a-shell .a-item>button{height:40px;display:grid;place-items:center}
+
+ .a-shell .ex-card{padding:14px}
+ .a-shell .ex-card header,.a-shell .ex-actions{flex-wrap:wrap}
+ .a-shell .ex-actions button{flex:1 1 120px}
+ .a-shell .ex-filters{padding-bottom:4px;scrollbar-width:none}
+ .a-shell .ex-filters button{flex:none;padding:8px 14px}
+ .a-shell .ex-offer,.a-shell .ex-card small{overflow-wrap:anywhere}
+ .a-shell .a-side{scrollbar-width:none}
+}
