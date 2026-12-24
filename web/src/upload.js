@@ -1,0 +1,19 @@
+import { shrinkImage } from "./chatStore";
+
+export async function upload(file) {
+  let body = file, name = file.name || "file";
+  if (file.type.startsWith("image/")) {
+    try { body = await (await fetch(await shrinkImage(file, 1600))).blob(); name = "photo.jpg"; } catch {}
+  }
+  if (body.size > 10 * 1024 * 1024) throw new Error("The file is larger than 10 MB.");
+  const res = await fetch(import.meta.env.VITE_API_URL + "/api/uploads/sign", { method: "POST",
+    headers: { Authorization: "Bearer " + sessionStorage.getItem("token") } });
+  if (!res.ok) throw new Error("Please sign in again.");
+  const { cloud, ...fields } = await res.json();
+  const form = new FormData();
+  Object.entries(fields).forEach(([k, v]) => form.append(k, v));
+  form.append("file", body, name);
+  const sent = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/auto/upload`, { method: "POST", body: form });
+  if (!sent.ok) throw new Error("Upload failed. Check the file type and try again.");
+  return (await sent.json()).secure_url;
+}

@@ -1,43 +1,36 @@
-import { log, read as stored } from "./track";
-const isBlocked = email => stored("blocked", []).includes(email);
+import { signInWithCustomToken, setPersistence, browserSessionPersistence, signOut as fbSignOut } from "firebase/auth";
 import { products } from "../../core/data";
+import { fbAuth } from "./firebase";
+import { log } from "./track";
 
-// DEMO ONLY: move accounts and role checks to the server later.
-const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const hash = async t => Array.from(new Uint8Array(
-  await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))),
-  b => b.toString(16).padStart(2, "0")).join("");
-
-const demo = [
-  { email: "abebe@store.test", password: "abebe123", role: "customer", name: "Abebe" },
-  { email: "sara@store.test", password: "sara1234", role: "customer", name: "Sara" },
-  { email: "admin@store.test", password: "admin123", role: "admin", name: "Admin" },
-  { email: "user@store.test", password: "user123", role: "customer", name: "Customer" }
-];
-const customers = () => read("users") || [];
-
-const saved = read("products");
+const API = import.meta.env.VITE_API_URL;
+const read = (s, k) => { try { return JSON.parse(s.getItem(k)); } catch { return null; } };
+const saved = read(localStorage, "products");
 if (saved?.length) products.splice(0, products.length, ...saved);
 
-export const currentUser = () => [...demo, ...customers()].filter(x => !isBlocked(x.email)).find(u => u.email === JSON.parse(sessionStorage.getItem("session"))) || null;
-const start = u => { if (isBlocked(u.email)) return null; log("signin", u.email, u.email); sessionStorage.setItem("session", JSON.stringify(u.email)); return u; };
-
-export async function signIn(email, password) {
-  email = email.toLowerCase();
-  const h = await hash(password);
-  const u = demo.find(x => x.email === email && x.password === password)
-    || customers().find(x => x.email === email && x.hash === h);
-  return u ? start(u) : null;
-}
-export async function signUp(name, email, password) {
-  email = email.toLowerCase();
-  const h = await hash(password);
-  if ([...demo, ...customers()].some(u => u.email === email)) return null;
-  const u = { name, email, hash: h, role: "customer" };
-  localStorage.setItem("users", JSON.stringify([...customers(), u]));
-  log("signup", u.email, u.email); return start(u);
-}
-export const signOut = () => sessionStorage.removeItem("session");
+export const currentUser = () => read(sessionStorage, "account");
 export const persist = () => localStorage.setItem("products", JSON.stringify(products));
-export const allCustomers = () => [...demo, ...customers()]
-  .filter(u => u.role === "customer").map(({ name, email }) => ({ name, email }));
+export const allCustomers = () => read(localStorage, "users") || [];
+
+async function call(path, token, body) {
+  const res = await fetch(API + path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+    headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) } });
+  if (!res.ok) throw new Error(path + " " + res.status);
+  return res.json();
+}
+async function enter(path, body) {
+  try {
+    const { token, user } = await call(path, null, body);
+    const firebase = await call("/api/firebase-token", token);
+    await setPersistence(fbAuth, browserSessionPersistence);
+    await signInWithCustomToken(fbAuth, firebase.token);
+    sessionStorage.setItem("token", token);
+    sessionStorage.setItem("account", JSON.stringify(user));
+    if (user.role === "admin") localStorage.setItem("users", JSON.stringify(await call("/api/users", token)));
+    else log("signin", user.email, user.email);
+    return user;
+  } catch (e) { console.error("Sign in:", e.message); return null; }
+}
+export const signIn = (email, password) => enter("/api/auth/login", { email, password });
+export const signUp = (name, email, password) => enter("/api/auth/register", { name, email, password });
+export const signOut = () => { sessionStorage.removeItem("account"); sessionStorage.removeItem("token"); fbSignOut(fbAuth); };

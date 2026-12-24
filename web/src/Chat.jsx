@@ -1,3 +1,4 @@
+import { MediaButtons, Media } from "./ChatMedia";
 import { ContactIcons } from "./Contact";
 import { t as tr } from "./i18n";
 import { useState, useEffect, useRef, Fragment } from "react";
@@ -198,6 +199,7 @@ function CustomerChat({ user }) {
                   {m.product && <ProductCard product={m.product} />}
                   {m.image && <a href={m.image} download="photo.jpg" title="Save photo"><img src={m.image} alt="Shared photo" onLoad={toBottom} /></a>}
                   {m.text && <span className="c-text">{m.text}</span>}
+                  <Media m={m} />
                   <time>{clock(m.at)}
                     {mine && (m.at <= seenAt ? <CheckCheck size={14} aria-label="Seen" /> : <Check size={14} aria-label="Sent" />)}
                   </time>
@@ -222,9 +224,7 @@ function CustomerChat({ user }) {
           </div>}
           <form onSubmit={send}>
             <button type="button" className="c-icon" onClick={() => setEmoji(v => !v)} aria-label="Emoji" aria-expanded={emoji}><Smile size={22} /></button>
-            <label className="c-icon" aria-label="Send a photo"><ImagePlus size={22} />
-              <input type="file" accept="image/*" onChange={sendPhoto} className="c-file" />
-            </label>
+            <MediaButtons send={deliver} />
             <textarea ref={input} rows={1} value={text} onChange={e => setText(e.target.value)} onKeyDown={keyDown}
               placeholder="Type a message" aria-label="Message" maxLength={1000} />
             <button className="c-send" disabled={!text.trim()} aria-label="Send"><Send size={20} /></button>

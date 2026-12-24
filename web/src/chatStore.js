@@ -1,55 +1,53 @@
 import { useState, useEffect } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { collection, doc, onSnapshot, setDoc, addDoc, query, orderBy } from "firebase/firestore";
+import { db, fbAuth } from "./firebase";
 
-// DEMO ONLY: chats stay in this browser. Replace these functions with API calls
-// when the backend exists; Chat.jsx and Chats.jsx do not need to change much.
 export const STORE_NAME = "Store Admin";
+let chats = {}, stops = [];
+const listeners = new Set();
+const emit = () => { chats = { ...chats }; listeners.forEach(f => f(chats)); };
+const failed = e => console.error("Chat:", e.message);
 
-const load = () => {
-  try { return JSON.parse(localStorage.getItem("chats")) || {}; } catch { return {}; }
-};
-
-// Returns false when the browser storage is full.
-const save = all => {
-  try { localStorage.setItem("chats", JSON.stringify(all)); } catch { return false; }
-  window.dispatchEvent(new Event("chats"));
-  return true;
-};
+// One thread = chats/{email}, with its messages underneath
+function watch(id) {
+  let info = {}, messages = [];
+  const apply = () => { if (messages.length) { chats[id] = { ...info, messages }; emit(); } };
+  stops.push(onSnapshot(doc(db, "chats", id), s => { info = s.data() || {}; apply(); }, failed));
+  stops.push(onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("at")),
+    s => { messages = s.docs.map(d => d.data()); apply(); }, failed));
+}
+onAuthStateChanged(fbAuth, async user => {
+  stops.forEach(stop => stop()); stops = []; chats = {}; emit();
+  if (!user) return;
+  const { claims } = await user.getIdTokenResult();
+  if (claims.role !== "admin") return watch(claims.mail);
+  const seen = new Set();
+  stops.push(onSnapshot(collection(db, "chats"), s => s.docs.forEach(d => {
+    if (!seen.has(d.id)) { seen.add(d.id); watch(d.id); }
+  }), failed));
+});
 
 export function useChats() {
-  const [chats, setChats] = useState(load);
-  useEffect(() => {
-    const sync = () => setChats(load());
-    window.addEventListener("storage", sync); // other tabs
-    window.addEventListener("chats", sync);   // this tab
-    return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("chats", sync);
-    };
-  }, []);
-  return chats;
+  const [state, setState] = useState(chats);
+  useEffect(() => { listeners.add(setState); setState(chats); return () => listeners.delete(setState); }, []);
+  return state;
 }
-
 export function sendMessage(email, user, content, name) {
-  const all = load();
-  const thread = all[email] || { name: name || user.name, messages: [] };
-  thread.messages.push({ from: user.role, at: Date.now(), ...content });
-  thread.read = { ...thread.read, [user.role]: Date.now() };
-  all[email] = thread;
-  return save(all);
+  const at = Date.now();
+  setDoc(doc(db, "chats", email), { name: name || chats[email]?.name || user.name, read: { [user.role]: at } }, { merge: true })
+    .then(() => addDoc(collection(db, "chats", email, "messages"), { from: user.role, at, ...content }))
+    .catch(e => { failed(e); window.alert("Message was not sent. Please try again."); });
+  return true;
 }
-
 export function markRead(email, role) {
-  const all = load();
-  const thread = all[email];
-  if (!thread || !unread(thread, role)) return;
-  thread.read = { ...thread.read, [role]: Date.now() };
-  save(all);
+  const thread = chats[email];
+  if (thread && unread(thread, role)) setDoc(doc(db, "chats", email), { read: { [role]: Date.now() } }, { merge: true }).catch(failed);
 }
-
 export const unread = (thread, role) =>
   thread.messages.filter(m => m.from !== role && m.at > (thread.read?.[role] || 0)).length;
 
-export const preview = m => m.text || (m.image ? "Photo" : m.product?.name) || "";
+export const preview = m => m.text || (m.audio ? "Voice message" : m.file?.name) || (m.image ? "Photo" : m.product?.name) || "";
 
 export const clock = at => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 

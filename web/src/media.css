@@ -1,0 +1,6 @@
+.md-buttons{display:flex;align-items:center}.md-camera{display:none!important}
+.md-rec{color:#fff!important;background:#dc2626!important;border-radius:99px}
+.md-busy svg{animation:md-spin 1s linear infinite}@keyframes md-spin{to{transform:rotate(360deg)}}
+.md-audio{display:block;width:230px;max-width:100%}
+.md-file{display:flex;gap:8px;align-items:center;text-decoration:underline;overflow-wrap:anywhere}
+@media(max-width:760px){.md-camera{display:grid!important}.md-audio{width:200px}}
