@@ -27,7 +27,7 @@ async function enter(path, body) {
     sessionStorage.setItem("token", token);
     sessionStorage.setItem("account", JSON.stringify(user));
     if (user.role === "admin") localStorage.setItem("users", JSON.stringify(await call("/api/users", token)));
-    else log("signin", user.email, user.email);
+    else log(path.endsWith("register") ? "signup" : "signin", user.email);
     return user;
   } catch (e) { console.error("Sign in:", e.message); return null; }
 }

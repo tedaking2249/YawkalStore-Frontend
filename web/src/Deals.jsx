@@ -1,3 +1,4 @@
+import { saveDeals } from "./dataApi";
 import { useState } from "react";
 import { products } from "../../core/data";
 import { published } from "../../core/deals";
@@ -38,7 +39,7 @@ export function DealsAdmin() {
   const [f, setF] = useState(blank);
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
-  const save = next => { localStorage.setItem("deals", JSON.stringify(next)); setList(next); };
+  const save = next => { localStorage.setItem("deals", JSON.stringify(next)); setList(next); saveDeals(next); };
   const set = (k, v) => { setF(old => ({ ...old, [k]: v })); setMsg(""); };
   const pick = id => set("ids", f.ids.includes(id) ? f.ids.filter(i => i !== id) : [...f.ids, id]);
   const shown = products.filter(p => (p.brand + " " + p.name).toLowerCase().includes(q.toLowerCase()));

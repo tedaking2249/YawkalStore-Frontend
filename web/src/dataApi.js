@@ -57,3 +57,20 @@ export async function loadFavorites(user) {
   try { return (await call("favorites")).map(String); } catch { return []; }
 }
 export const saveFavorite = (id, on) => call("favorites/" + id, on ? "PUT" : "DELETE");
+
+export function useEvents() {
+  return useRemote("events", e => ({ ...e, at: Number(e.at), detail: e.type === "load" ? Number(e.detail) : e.detail }))[0];
+}
+export function useUsers() {
+  const [users, reload] = useRemote("users", u => u);
+  useEffect(() => { if (users.length) localStorage.setItem("users", JSON.stringify(users)); }, [users]);
+  const run = (...args) => call(...args).catch(report).then(reload);
+  return { users,
+    block: u => run("users/" + u.id + "/block", "PATCH", { blocked: !u.blocked }),
+    remove: u => run("users/" + u.id, "DELETE") };
+}
+export async function loadDeals() {
+  try { const deals = await call("content/deals"); if (deals) localStorage.setItem("deals", JSON.stringify(deals)); }
+  catch (e) { console.error("Deals:", e.message); }
+}
+export const saveDeals = deals => call("content/deals", "PUT", { deals }).catch(report);

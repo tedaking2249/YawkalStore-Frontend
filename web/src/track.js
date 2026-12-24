@@ -1,10 +1,11 @@
 export const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const who = () => { try { return JSON.parse(sessionStorage.getItem("session")); } catch { return null; } };
 
-export function log(type, detail = "", user = who()) {
-  if (user === "admin@store.test") return;
-  const events = [...read("events", []), { type, detail, user, at: Date.now() }].slice(-2000);
-  try { localStorage.setItem("events", JSON.stringify(events)); } catch {}
+export function log(type, detail = "") {
+  const token = sessionStorage.getItem("token");
+  fetch(import.meta.env.VITE_API_URL + "/api/events", { method: "POST", keepalive: true,
+    headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
+    body: JSON.stringify({ type, detail: String(detail) }) }).catch(() => {});
 }
 
 const view = () => log("view", location.pathname + location.search);

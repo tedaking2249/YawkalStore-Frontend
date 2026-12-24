@@ -1,3 +1,4 @@
+import { useEvents, useUsers } from "./dataApi";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Activity, MessageCircle, Ban, CheckCircle2, Trash2, Clock, Search } from "lucide-react";
@@ -15,14 +16,12 @@ export function UsersPage() {
   const [open, setOpen] = useState(null);
   const [, setVersion] = useState(0);
   const chats = useChats();
-  const events = read("events", []), blocked = read("blocked", []), registered = read("users", []);
-  const refresh = () => setVersion(v => v + 1);
-  const block = email => { save("blocked", blocked.includes(email) ? blocked.filter(e => e !== email) : [...blocked, email]); refresh(); };
-  const remove = email => {
-    if (!window.confirm("Delete this account?")) return;
-    save("users", registered.filter(u => u.email !== email)); refresh();
-  };
-  const shown = allCustomers().filter(u => `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase()));
+  const events = [...useEvents()].reverse();
+  const { users, block: toggleBlock, remove: drop } = useUsers();
+  const blocked = users.filter(u => u.blocked).map(u => u.email), registered = users;
+  const block = email => toggleBlock(users.find(u => u.email === email));
+  const remove = email => { if (window.confirm("Delete this account?")) drop(users.find(u => u.email === email)); };
+  const shown = users.filter(u => `${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase()));
 
   return <section className="us">
     <label className="us-search"><Search size={16} />

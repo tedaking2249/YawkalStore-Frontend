@@ -1,3 +1,4 @@
+import { useEvents } from "./dataApi";
 import { useState } from "react";
 import { ResponsiveContainer, AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, Legend, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import { products } from "../../core/data";
@@ -26,7 +27,7 @@ export function Analytics() {
   const [metric, setMetric] = useState("Page views");
   const chats = useChats();
   const start = new Date().setHours(0, 0, 0, 0) - (days - 1) * 864e5;
-  const events = read("events", []).filter(e => e.at >= start);
+  const events = useEvents().filter(e => e.at >= start);
   const of = t => events.filter(e => e.type === t);
   const views = of("view"), loads = of("load"), contacts = of("contact");
   const productViews = views.filter(e => e.detail.startsWith("/product/"));
