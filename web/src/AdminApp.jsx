@@ -19,6 +19,23 @@ const chatLink = email => "/chat?user=" + encodeURIComponent(email);
 const Dot = ({ text }) => <span className="a-dot">{text?.[0]}</span>;
 const Card = ({ title, children }) => <section className="a-card">{title && <h3>{title}</h3>}{children}</section>;
 
+import { Heart } from "lucide-react";
+import { unread } from "./chatStore";
+import { read as saved } from "./track";
+
+function Counters() {
+  const threads = Object.values(useChats());
+  const messages = threads.reduce((n, t) => n + t.messages.filter(m => m.from === "customer").length, 0);
+  const fresh = threads.reduce((n, t) => n + unread(t, "admin"), 0);
+  const requests = saved("exchanges", []);
+  const pending = requests.filter(r => r.status === "Pending").length;
+  const stats = [["Customer messages", messages, fresh + " unread", MessageCircle],
+    ["Exchange requests", requests.length, pending + " pending", Repeat],
+    ["Favorites", saved("favs", []).length, "saved items", Heart]];
+  return <div className="a-stats" style={{ marginBottom: 16 }}>{stats.map(([label, value, note, Icon]) =>
+    <div className="a-card a-stat" key={label}><i><Icon size={20} /></i><div><small>{label}</small><b>{value}</b><small>{note}</small></div></div>)}</div>;
+}
+
 function Dashboard() {
   const waiting = Object.entries(useChats()).filter(([, t]) => t.messages.at(-1)?.from === "customer");
   const count = c => products.filter(p => p.category === c).length;
@@ -28,6 +45,7 @@ function Dashboard() {
     ["Accessories", count("accessory"), Headphones], ["Customers", allCustomers().length, Users],
     ["Awaiting reply", waiting.length, Clock], ["Listed value", money(products.reduce((s, p) => s + p.price, 0)), Wallet]];
   return <>
+    <Counters />
     <div className="a-stats">{stats.map(([label, value, Icon]) =>
       <div className="a-card a-stat" key={label}><i><Icon size={20} /></i><div><small>{label}</small><b>{value}</b></div></div>)}</div>
     <div className="a-cols">
