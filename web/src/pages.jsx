@@ -5,6 +5,7 @@ import { products } from "../../core/data";
 import { filterProducts, money } from "../../core/logic";
 import { Grid, Frame } from "./ui";
 import { specsOf } from "../../core/specs";
+import { similarTo } from "../../core/similar";
 
 export function Home(props) {
   return <>
@@ -61,6 +62,7 @@ export function Catalog({ category, ...props }) {
 export function Detail(props) {
   const { id } = useParams();
   const p = products.find(x => x.id === id);
+  useEffect(() => { window.scrollTo(0, 0); }, [id]);
   if (!p) return <p className="empty">Listing not found.</p>;
   return <>
     <div className="detail">
@@ -78,7 +80,7 @@ export function Detail(props) {
       </div>
     </div>
     <h2>Similar</h2>
-    <Grid items={products.filter(x => x.category === p.category && x.id !== p.id).slice(0, 4)} {...props} />
+    <Grid items={similarTo(p, products)} {...props} />
   </>;
 }
 
