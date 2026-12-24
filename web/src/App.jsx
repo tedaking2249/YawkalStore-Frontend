@@ -93,6 +93,6 @@ export default function App() {
     </main>
     <footer>Browse here, then contact the seller directly.
       <ContactIcons /><Link to="/contact">Contact us</Link></footer>
-    <nav className="bottom">{links.map(l => item(...l))}{item("/favorites", "Favorites", Heart)}{item("/chats", "Messages", MessageCircle, count)}</nav>
+    <nav className="bottom">{links.map(l => item(...l))}{item("/favorites", "Favorites", Heart, favs.length)}{item("/chats", "Messages", MessageCircle, count)}</nav>
   </>;
 }
