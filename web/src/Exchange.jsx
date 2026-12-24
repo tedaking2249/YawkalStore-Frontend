@@ -1,3 +1,4 @@
+import { useExchanges } from "./dataApi";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { products } from "../../core/data";
@@ -6,24 +7,6 @@ import { shrinkImage } from "./chatStore";
 import "./exchange.css";
 import { dealPrice } from "./Deals";
 
-const load = () => { try { return JSON.parse(localStorage.getItem("exchanges")) || []; } catch { return []; } };
-
-function useExchanges() {
-  const [list, setList] = useState(load);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    const sync = () => setList(load());
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
-  const save = next => {
-    try { localStorage.setItem("exchanges", JSON.stringify(next)); setList(next); setError(""); return true; }
-    catch { setError("Browser storage is full. Try a smaller photo."); return false; }
-  };
-  const update = (id, changes) => save(load().map(x => x.id === id ? { ...x, ...changes } : x));
-  return { list, save, update, error };
-}
-
 const kind = (price, value) => price > value ? "Upgrade" : price < value ? "Downgrade" : "Even swap";
 const settle = (type, amount) => type === "Upgrade" ? "Customer pays " + money(amount)
   : type === "Downgrade" ? "Store pays customer " + money(amount) : "No money to add";
@@ -31,7 +14,7 @@ const settle = (type, amount) => type === "Upgrade" ? "Customer pays " + money(a
 function Summary({ x, children }) {
   return <article className="ex-card">
     <header><b>{x.wanted}</b><span className={"ex-tag " + x.status.replace(" ", "-")}>{x.status}</span></header>
-    <small>{money(x.price)} - requested {new Date(x.id * 1).toLocaleDateString()}</small>
+    <small>{money(x.price)} - requested {new Date(x.at).toLocaleDateString()}</small>
     <div className="ex-phone">{x.photo && <img src={x.photo} alt="Customer phone" />}
       <div><b>{x.brand} {x.model}</b><small>{x.ram} RAM - {x.storage} - {x.condition}</small>
         {x.battery && <small>Battery health: {x.battery}%</small>}{x.notes && <small>{x.notes}</small>}</div></div>
@@ -55,8 +38,8 @@ export function MyExchanges({ user }) {
     let photo = "";
     try { if (file?.size) photo = await shrinkImage(file, 500); } catch {}
     const d = Object.fromEntries(form);
-    const ok = save([{ ...d, photo, id: String(Date.now()), email: user.email, name: user.name, productId: wanted.id,
-      wanted: wanted.brand + " " + wanted.name, price: dealPrice(wanted), status: "Pending" }, ...load()]);
+    const ok = await save([{ ...d, photo, id: String(Date.now()), email: user.email, name: user.name, productId: wanted.id,
+      wanted: wanted.brand + " " + wanted.name, price: dealPrice(wanted), status: "Pending" }]);
     if (ok) setParams({});
   };
   const pick = (name, label, options) => <label>{label}<select name={name} required>

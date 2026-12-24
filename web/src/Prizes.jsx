@@ -1,3 +1,4 @@
+import { useContests } from "./dataApi";
 import { useState } from "react";
 import { Gift, Trophy, Calendar, Camera, Shuffle, Trash2 } from "lucide-react";
 import { allCustomers } from "./auth";
@@ -11,7 +12,7 @@ const countdown = d => left(d) > 1 ? left(d) + " days left" : left(d) === 1 ? "T
 const status = c => c.winner ? (c.photo ? "Completed" : "Needs photo") : left(c.date) > 0 ? "Upcoming" : "Needs winner";
 
 export function Winners() {
-  const all = load();
+  const [all] = useContests();
   const won = all.filter(c => c.winner).sort((a, b) => b.date.localeCompare(a.date));
   const soon = all.filter(c => !c.winner).sort((a, b) => a.date.localeCompare(b.date));
   const next = soon.find(c => left(c.date) >= 0);
@@ -37,14 +38,10 @@ export function Winners() {
 }
 
 export function PrizesAdmin() {
-  const [list, setList] = useState(load);
+  const [list, save] = useContests();
   const [filter, setFilter] = useState("All");
   const [error, setError] = useState("");
-  const save = next => {
-    try { localStorage.setItem("contests", JSON.stringify(next)); setList(next); setError(""); }
-    catch { setError("Browser storage is full. Delete an old contest or use a smaller photo."); }
-  };
-  const update = (id, changes) => save(list.map(c => c.id === id ? { ...c, ...changes } : c));
+    const update = (id, changes) => save(list.map(c => c.id === id ? { ...c, ...changes } : c));
   const add = e => {
     e.preventDefault();
     save([{ ...Object.fromEntries(new FormData(e.target)), id: String(Date.now()), winner: "", photo: "" }, ...list]);

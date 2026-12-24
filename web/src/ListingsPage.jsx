@@ -1,3 +1,4 @@
+import { saveProduct, deleteProduct } from "./productsApi";
 import { useState } from "react";
 import { Plus, Pencil, Trash2, X, ImagePlus } from "lucide-react";
 import { products } from "../../core/data";
@@ -35,13 +36,8 @@ function ListingForm({ item, done }) {
     d.price = Number(d.price);
     d.image = image;
     if (category !== "phone") { d.ram = ""; d.storage = ""; }
-    const before = [...products];
-    const next = { seller: products[0].seller, colors: ["#4f46e5", "#22d3ee"], ...item, ...d,
-      id: item.id || String(Date.now()), was: d.price < item.was ? item.was : 0 };
-    const at = products.findIndex(p => p.id === item.id);
-    if (at < 0) products.push(next); else products[at] = next;
-    try { persist(); done(); }
-    catch { products.splice(0, products.length, ...before); setError("Browser storage is full. Use a smaller photo."); }
+    const next = { ...item, ...d, was: d.price < item.was ? item.was : 0 };
+    saveProduct(next).then(done).catch(err => setError(err.message));
   };
   return <div className="lf-overlay">
     <form className="lf" onSubmit={submit}>
@@ -72,10 +68,9 @@ export function ListingsPage() {
   const [item, setItem] = useState(null);
   const [q, setQ] = useState("");
   const [, setVersion] = useState(0);
-  const remove = p => {
+  const remove = async p => {
     if (products.length === 1 || !window.confirm(`Delete ${p.name}?`)) return;
-    products.splice(products.indexOf(p), 1);
-    persist();
+    try { await deleteProduct(p); } catch (err) { return window.alert(err.message); }
     setVersion(v => v + 1);
   };
   return <section className="a-card">

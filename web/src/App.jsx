@@ -1,3 +1,4 @@
+import { loadFavorites, saveFavorite } from "./dataApi";
 import { Trophy } from "lucide-react";
 import { LangButton } from "./i18n";
 import { useState, useEffect } from "react";
@@ -23,6 +24,7 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem("favs")) || []; } catch { return []; }
   });
   const [user, setUser] = useState(currentUser);
+  useEffect(() => { loadFavorites(user).then(setFavs); }, [user?.email]);
   const [menu, setMenu] = useState(false);
   const go = useNavigate();
   const { pathname } = useLocation();
@@ -32,7 +34,7 @@ export default function App() {
   const toggle = id => {
     if (!user) return go("/login");
     const next = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
-    setFavs(next); localStorage.setItem("favs", JSON.stringify(next));
+    setFavs(next); saveFavorite(id, next.includes(id)).catch(e => { setFavs(favs); window.alert(e.message); });
   };
   const logout = () => {
     if (!window.confirm("Sign out of your account?")) return;
