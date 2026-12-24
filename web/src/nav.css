@@ -1,0 +1,25 @@
+.n-bar{flex-wrap:nowrap}
+.n-links{display:flex;gap:4px}
+.n-links a{padding:8px 14px;border-radius:99px;font-weight:600}.n-links a.active,.n-actions>a.active{background:#eef2ff;color:var(--p)}
+.n-links svg{display:none}
+.n-actions{display:flex;gap:8px;align-items:center}
+.n-actions>a:not(.btn){position:relative;padding:9px;border-radius:99px}.n-actions>a span{display:none}
+.n-actions>a.n-in{display:flex;font-weight:600;padding:9px 12px}
+.n-actions i,.bottom i{position:absolute;top:0;right:0;min-width:17px;height:17px;border-radius:99px;background:#e11d48;color:#fff;font:700 11px/17px system-ui;text-align:center}
+.bottom a{position:relative}
+.n-up{padding:8px 18px}
+.n-user{position:relative}
+.n-avatar{width:40px;height:40px;padding:0;border:0;border-radius:99px;background:var(--p);color:#fff;font-weight:700;text-transform:uppercase}
+.n-shade{position:fixed;inset:0;height:100vh}
+.n-menu{position:absolute;right:0;top:48px;width:230px;display:grid;gap:2px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px #0f172a26}
+.n-menu small{overflow:hidden;text-overflow:ellipsis;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.n-menu a,.n-menu button{display:flex;gap:10px;align-items:center;padding:10px;border:0;border-radius:10px;background:none}
+.n-menu a:hover{background:var(--bg)}.n-menu button{color:#b91c1c}.n-menu button:hover{background:#fee2e2}
+@media(max-width:900px){.n-bar{flex-wrap:wrap}.n-bar form{order:3;flex-basis:100%}.n-actions{margin-left:auto}}
+@media(max-width:760px){.n-links,.n-actions>a:not(.btn){display:none}.n-actions>a.n-in{display:flex}}
+@media(max-width:400px){.n-actions>a.n-up{display:none}}
+.n-actions>a.n-in{display:flex;gap:8px;align-items:center;padding:9px 18px;border-radius:99px;background:var(--p);color:#fff;white-space:nowrap}
+.n-actions>a.n-in:hover{background:#4338ca}
+
+.n-actions>a.n-in{display:flex;gap:8px;align-items:center;padding:9px 18px;border-radius:99px;background:var(--p);color:#fff;white-space:nowrap}
+.n-actions>a.n-in:hover{background:#4338ca}

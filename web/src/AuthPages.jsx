@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { User, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { signIn, signUp } from "./auth";
+import "./authpages.css";
 
-function Field({ icon: Icon, label, children, ...input }) {
-  return <label>{label}<span className="field"><Icon size={18} />
+function Field({ label, children, ...input }) {
+  return <label className="au-label">{label}<span className="au-field">
     <input required {...input} />{children}</span></label>;
 }
 
@@ -23,26 +24,21 @@ function AuthForm({ signup, onLogin }) {
     go(u.role === "admin" ? "/admin" : "/");
   };
   const type = show ? "text" : "password";
-  return <div className="auth">
-    <div className="auth-side">
-      <h1>{signup ? "Join Mobile Market" : "Welcome back"}</h1>
-      <p>Save your favorite phones and contact the store in one tap.</p>
-    </div>
-    <form onSubmit={submit}>
+  return <div className="au-page">
+    <form className="au-card" onSubmit={submit}>
       <h2>{signup ? "Create account" : "Sign in"}</h2>
-      {signup && <Field icon={User} label="Full name" name="name" autoComplete="name" />}
-      <Field icon={Mail} label="Email" name="email" type="email" autoComplete="email" />
-      <Field icon={Lock} label="Password" name="password" type={type} minLength={signup ? 8 : undefined}
+      {signup && <Field label="Full name" name="name" autoComplete="name" />}
+      <Field label="Email" name="email" type="email" autoComplete="email" />
+      <Field label="Password" name="password" type={type} minLength={signup ? 8 : undefined}
         autoComplete={signup ? "new-password" : "current-password"}>
         <button type="button" onClick={() => setShow(!show)} aria-label="Show password">
           {show ? <EyeOff size={18} /> : <Eye size={18} />}</button>
       </Field>
-      {signup && <Field icon={Lock} label="Confirm password" name="confirm" type={type} autoComplete="new-password" />}
-      {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn">{signup ? "Sign up" : "Sign in"}</button>
-      <p>{signup ? "Already have an account? " : "New here? "}
-        <Link to={signup ? "/login" : "/signup"} onClick={() => setError("")}>
-          <b>{signup ? "Sign in" : "Create account"}</b></Link></p>
+      {signup && <Field label="Confirm password" name="confirm" type={type} autoComplete="new-password" />}
+      {error && <p className="au-error" role="alert">{error}</p>}
+      <button className="btn au-submit">{signup ? "Create account" : "Sign in"}</button>
+      <p className="au-switch">{signup ? "Already have an account? " : "New here? "}
+        <Link to={signup ? "/login" : "/signup"}>{signup ? "Sign in" : "Create account"}</Link></p>
     </form>
   </div>;
 }
