@@ -14,7 +14,7 @@ export function Home(props) {
       <div><h1>Your next phone, one message away.</h1>
         <p>New and used phones and genuine accessories.</p>
         <Link className="btn" to="/phones">Explore phones</Link></div>
-      <Frame p={products[0]} big />
+      <Link to={"/product/" + products[0].id}><Frame p={products[0]} big /></Link>
     </section>
     <h2>Recently added</h2><Grid items={filterProducts(products, {}).slice(0, 4)} {...props} />
     <h2>Discounted</h2><Grid items={products.filter(p => p.was)} {...props} />

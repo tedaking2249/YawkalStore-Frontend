@@ -12,39 +12,8 @@ function Art({ p }) {
   return <div className={p.category === "phone" ? "phone" : "gadget"}><div style={bg}>{p.brand}</div></div>;
 }
 
-function QuickView({ p, close }) {
-  useEffect(() => {
-    const esc = e => e.key === "Escape" && close();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, []);
-  return createPortal(
-    <div className="overlay" onClick={e => { e.stopPropagation(); close(); }}>
-      <div className="modal" role="dialog" aria-label={p.name} onClick={e => e.stopPropagation()}>
-        <button className="close" onClick={close} aria-label="Close"><X size={18} /></button>
-        <div className="stage"><Art p={p} /></div>
-        <small>{p.brand} - {p.condition}</small>
-        <h2>{p.name}</h2>
-        <strong>{money(p.price)}</strong>
-        <table><tbody>{Object.entries(specsOf(p)).map(([k, v]) =>
-          <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
-        {p.category === "phone" && p.exchange !== "no" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}
-        <div className="actions">
-        <Link className="btn" to={"/chat?about=" + encodeURIComponent(p.name)}>Chat</Link> 
-          <ContactIcons />
-        </div>
-      </div>
-    </div>, document.body);
-}
-
 export function Frame({ p, big }) {
-  const [open, setOpen] = useState(false);
-  const show = e => { e.preventDefault(); e.stopPropagation(); setOpen(true); };
-  return <>
-    <div className={`stage click ${big ? "big" : ""}`} role="button" tabIndex={0} onClick={show}
-      onKeyDown={e => e.key === "Enter" && show(e)}><Art p={p} /></div>
-    {open && <QuickView p={p} close={() => setOpen(false)} />}
-  </>;
+  return <div className={`stage ${big ? "big" : "click"}`}><Art p={p} /></div>;
 }
 
 export function Grid({ items, favs, toggle }) {
