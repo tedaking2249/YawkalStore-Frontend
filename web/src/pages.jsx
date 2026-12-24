@@ -1,0 +1,84 @@
+import { useState, useEffect } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Phone, Send, SlidersHorizontal } from "lucide-react";
+import { products } from "../../core/data";
+import { filterProducts, money } from "../../core/logic";
+import { Grid, Frame } from "./ui";
+
+export function Home(props) {
+  return <>
+    <section className="hero">
+      <div><h1>Your next phone, one message away.</h1>
+        <p>New and used phones and genuine accessories.</p>
+        <Link className="btn" to="/phones">Explore phones</Link></div>
+      <Frame p={products[0]} big />
+    </section>
+    <h2>Recently added</h2><Grid items={filterProducts(products, {}).slice(0, 4)} {...props} />
+    <h2>Discounted</h2><Grid items={products.filter(p => p.was)} {...props} />
+  </>;
+}
+
+export function Catalog({ category, ...props }) {
+  const [params] = useSearchParams();
+  const q = params.get("q") || "";
+  const [f, setF] = useState({ sort: "new" });
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  useEffect(() => setPage(1), [q]);
+  const set = (k, v) => { setF({ ...f, [k]: v }); setPage(1); };
+  const base = products.filter(p => !category || p.category === category);
+  const items = filterProducts(base, { ...f, q });
+  const select = (k, label, opts) =>
+    <label>{label}<select value={f[k] || ""} onChange={e => set(k, e.target.value)}>
+      <option value="">All</option>{opts.map(o => <option key={o}>{o}</option>)}</select></label>;
+  return <>
+    <div className="bar">
+      <h2>{category === "phone" ? "Smartphones" : category ? "Accessories" : "Shop"} <i>{items.length}</i></h2>
+      <select value={f.sort} onChange={e => set("sort", e.target.value)}>
+        <option value="new">Newest</option><option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option></select>
+      <button className="btn only-mobile" onClick={() => setOpen(true)}><SlidersHorizontal size={16} /> Filters</button>
+    </div>
+    <div className="chips">{["", ...new Set(base.map(p => p.brand))].map(b =>
+      <button key={b} className={(f.brand || "") === b ? "on" : ""} onClick={() => set("brand", b)}>{b || "All"}</button>)}
+    </div>
+    <div className="layout">
+      <aside className={open ? "open" : ""}>
+        {select("condition", "Condition", ["New", "Used"])}
+        <label>Max price (ETB)<input type="number" min="0" value={f.max || ""} onChange={e => set("max", e.target.value)} /></label>
+        <button onClick={() => { setF({ sort: "new" }); setPage(1); }}>Reset all</button>
+        <button className="btn only-mobile" onClick={() => setOpen(false)}>Apply</button>
+      </aside>
+      <div>
+        <Grid items={items.slice(0, page * 6)} {...props} />
+        {items.length > page * 6 && <button className="btn more" onClick={() => setPage(page + 1)}>Load more</button>}
+      </div>
+    </div>
+  </>;
+}
+
+export function Detail(props) {
+  const { id } = useParams();
+  const p = products.find(x => x.id === id);
+  if (!p) return <p className="empty">Listing not found.</p>;
+  return <>
+    <div className="detail">
+      <Frame p={p} big />
+      <div>
+        <small>{p.brand} - {p.condition} - Available</small><h1>{p.name}</h1>
+        <h2>{money(p.price)} {p.was > 0 && <s>{money(p.was)}</s>}</h2>
+        <p>{p.description}</p>
+        <h3>Contact {p.seller.name}</h3>
+        <Link className="btn" to={"/chat?about=" + encodeURIComponent(p.name)}>Chat</Link> 
+        <a className="btn" href={`tel:${p.seller.phone}`}><Phone size={16} /> Call</a>{" "}
+        <a className="btn alt" href={p.seller.telegram} target="_blank" rel="noreferrer"><Send size={16} /> Telegram</a>
+      </div>
+    </div>
+    <h2>Similar</h2>
+    <Grid items={products.filter(x => x.category === p.category && x.id !== p.id).slice(0, 4)} {...props} />
+  </>;
+}
+
+export function Favorites(props) {
+  return <><h2>Favorites</h2><Grid items={products.filter(p => props.favs.includes(p.id))} {...props} /></>;
+}
