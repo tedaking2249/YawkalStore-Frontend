@@ -15,7 +15,7 @@ window.addEventListener("load", () => setTimeout(() =>
   log("load", Math.round(performance.getEntriesByType("navigation")[0]?.duration || 0))));
 window.addEventListener("error", e => log("error", e.message));
 document.addEventListener("click", e => {
-  const link = e.target.closest?.('a[href^="tel:"], a[href*="t.me"]');
-  if (link) log("contact", link.href.startsWith("tel:") ? "Call" : "Telegram");
+  const link = e.target.closest?.('a[href^="tel:"], a[href*="t.me"], a[href*="wa.me"], a[href*="tiktok.com"]');
+  if (link) log("contact", link.href.startsWith("tel:") ? "Call" : link.href.includes("wa.me") ? "WhatsApp" : link.href.includes("tiktok") ? "TikTok" : "Telegram");
 }, true);
 view();

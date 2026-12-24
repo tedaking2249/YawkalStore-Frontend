@@ -1,0 +1,11 @@
+.ct-row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.ct-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;color:#fff;flex:none}
+.ct-icon.call{background:#16a34a}.ct-icon.telegram{background:#229ed9}.ct-icon.whatsapp{background:#25d366}.ct-icon.tiktok{background:#111}
+.ct-page{max-width:760px;margin:0 auto;text-align:center}
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:20px}
+.ct-card{display:grid;justify-items:center;gap:8px;background:var(--card);padding:24px 12px;border-radius:18px}
+.ct-card small{color:var(--mute)}
+footer .ct-row{justify-content:center}
+.n-actions>a.c-top{display:none}
+@media(max-width:760px){.n-actions>a.c-top{display:flex}}
+.ct-icon.ct-msg{background:var(--p)}

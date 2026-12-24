@@ -1,3 +1,4 @@
+import { contact } from "./contact";
 const rows = [
  ["Samsung","Galaxy S24","phone","New",68000,75000,"#7c3aed","#ec4899"],
  ["Apple","iPhone 13","phone","Used",52000,0,"#0f172a","#475569"],
@@ -12,5 +13,5 @@ const rows = [
 export const products = rows.map(([brand,name,category,condition,price,was,c1,c2], i) => ({
   id: String(i+1), brand, name, category, condition, price, was, colors: [c1,c2],
   description: `${brand} ${name}, ${condition.toLowerCase()} and checked by the store.`,
-  seller: { name: "Store Admin", phone: "+251900000000", telegram: "https://t.me/your_store" }
+  seller: { name: contact.name, phone: contact.phone, telegram: contact.telegram }
 }));

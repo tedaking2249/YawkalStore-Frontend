@@ -2,7 +2,7 @@ import { Trophy } from "lucide-react";
 import { LangButton } from "./i18n";
 import { useState, useEffect } from "react";
 import { Routes, Route, NavLink, Link, Navigate, useNavigate, useLocation } from "react-router-dom";
-import { Home as HomeIcon, Smartphone, Headphones, Heart, MessageCircle, Search, LogOut, UserRound, MessagesSquare } from "lucide-react";
+import { Home as HomeIcon, Smartphone, Headphones, Heart, MessageCircle, Search, LogOut, UserRound, MessagesSquare, Phone } from "lucide-react";
 import { Home, Catalog, Detail, Favorites } from "./pages";
 import { Protected } from "./Access";
 import { Login, Signup } from "./AuthPages";
@@ -12,6 +12,7 @@ import AdminApp from "./AdminApp";
 import { currentUser, signOut } from "./auth";
 import { useChats, unread } from "./chatStore";
 import "./nav.css";
+import { ContactPage, ContactIcons } from "./Contact";
 
 import { Winners } from "./Prizes";
 import { MyExchanges } from "./Exchange";
@@ -49,9 +50,10 @@ export default function App() {
   return <>
     <header className="n-bar">
       <Link to="/" className="logo"><img className="mark" src="/logo.png" alt="" />Yawkal <b>Mobile</b></Link>
-      <nav className="n-links">{links.map(l => item(...l))}</nav>
+      <nav className="n-links">{links.map(l => item(...l))}{item("/contact", "Contact us", Phone)}</nav>
       <form onSubmit={search}><Search size={18} /><input name="q" placeholder="Search phones, accessories" /></form>
       <div className="n-actions"><LangButton />
+        <Link className="c-top" to="/contact" aria-label="Contact us"><Phone size={20} /></Link>
         {item("/favorites", "Favorites", Heart, favs.length)}
         {item("/chats", "Messages", MessageCircle, count)}
         {!user ? <>
@@ -83,12 +85,14 @@ export default function App() {
         <Route path="/chat" element={guard(<Chat key={user?.email} user={user} />)} />
         <Route path="/login" element={<Login onLogin={setUser} />} />
         <Route path="/signup" element={<Signup onLogin={setUser} />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/winners" element={<Winners />} />
         <Route path="/exchange" element={guard(<MyExchanges user={user} />)} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </main>
-    <footer>Browse here, then contact the seller directly.</footer>
+    <footer>Browse here, then contact the seller directly.
+      <ContactIcons /><Link to="/contact">Contact us</Link></footer>
     <nav className="bottom">{links.map(l => item(...l))}{item("/favorites", "Favorites", Heart)}{item("/chats", "Messages", MessageCircle, count)}</nav>
   </>;
 }

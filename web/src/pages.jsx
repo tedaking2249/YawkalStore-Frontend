@@ -1,6 +1,7 @@
+import { ContactIcons } from "./Contact";
 import { useState, useEffect } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Phone, Send, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { products } from "../../core/data";
 import { filterProducts, money } from "../../core/logic";
 import { Grid, Frame } from "./ui";
@@ -39,17 +40,21 @@ export function Catalog({ category, ...props }) {
       <select value={f.sort} onChange={e => set("sort", e.target.value)}>
         <option value="new">Newest</option><option value="low">Price: low to high</option>
         <option value="high">Price: high to low</option></select>
-      <button className="btn only-mobile" onClick={() => setOpen(true)}><SlidersHorizontal size={16} /> Filters</button>
+      <button className="btn only-mobile" onClick={() => setOpen(!open)}><SlidersHorizontal size={16} /> Filters</button>
     </div>
     <div className="chips">{["", ...new Set(base.map(p => p.brand))].map(b =>
       <button key={b} className={(f.brand || "") === b ? "on" : ""} onClick={() => set("brand", b)}>{b || "All"}</button>)}
     </div>
     <div className="layout">
+      {open && <div className="f-shade" onClick={() => setOpen(false)} />}
       <aside className={open ? "open" : ""}>
+        <div className="f-head"><b>Filters</b><button onClick={() => setOpen(false)} aria-label="Close">&times;</button></div>
         {select("condition", "Condition", ["New", "Used"])}
         <label>Max price (ETB)<input type="number" min="0" value={f.max || ""} onChange={e => set("max", e.target.value)} /></label>
+        <div className="f-actions">
         <button onClick={() => { setF({ sort: "new" }); setPage(1); }}>Reset all</button>
-        <button className="btn only-mobile" onClick={() => setOpen(false)}>Apply</button>
+        <button className="btn only-mobile" onClick={() => setOpen(false)}>Apply ({items.length})</button>
+        </div>
       </aside>
       <div>
         <Grid items={items.slice(0, page * 6)} {...props} />
@@ -73,10 +78,9 @@ export function Detail(props) {
         <p>{p.description}</p>
         <table className="spec-table"><tbody>{Object.entries(specsOf(p)).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
         {p.exchange === "yes" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}
-        <h3>Contact {p.seller.name}</h3>
+        <h3>Contact Yawkal Mobile</h3>
         <Link className="btn" to={"/chat?about=" + encodeURIComponent(p.name)}>Chat</Link> 
-        <a className="btn" href={`tel:${p.seller.phone}`}><Phone size={16} /> Call</a>{" "}
-        <a className="btn alt" href={p.seller.telegram} target="_blank" rel="noreferrer"><Send size={16} /> Telegram</a>
+        <ContactIcons />
       </div>
     </div>
     <h2>Similar</h2>

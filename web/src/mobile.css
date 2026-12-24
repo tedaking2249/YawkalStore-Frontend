@@ -20,3 +20,13 @@
  .a-item>div{flex-basis:calc(100% - 60px)}
  .a-main .chats h2{display:none}
 }
+/* Filter bottom sheet */
+.f-head,.f-shade{display:none}
+.f-actions{display:grid;gap:10px}
+@media(max-width:760px){
+ .layout{gap:12px}
+ .layout>aside.open{position:static;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-radius:16px;box-shadow:none;border:1px solid var(--line)}
+ .layout>aside.open label{min-width:0;font-size:13px}
+ .layout>aside.open select,.layout>aside.open input{width:100%;min-width:0}
+ .layout>aside.open .f-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}
+}

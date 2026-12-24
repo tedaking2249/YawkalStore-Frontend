@@ -1,3 +1,4 @@
+import { ContactIcons } from "./Contact";
 import { t as tr } from "./i18n";
 import { useState, useEffect, useRef, Fragment } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
@@ -68,7 +69,7 @@ function CustomerChat({ user }) {
   const customer = admin ? allCustomers().find(c => c.email === active) : null;
   const title = admin ? thread?.name || customer?.name : STORE_NAME;
   const seenAt = thread?.read?.[admin ? "customer" : "admin"] || 0;
-  const seller = products[0]?.seller;
+  const seller = { phone: "+251946366666", telegram: "https://t.me/madot1234" };
 
   useVisibleHeight(root);
 
@@ -156,8 +157,7 @@ function CustomerChat({ user }) {
         <Avatar name={STORE_NAME} />
         <b>{STORE_NAME}</b>
         <p>Ask about price, condition or delivery.</p>
-        <a className="btn" href={`tel:${seller?.phone}`}><Phone size={16} /> Call</a>
-        <a className="btn alt" href={seller?.telegram} target="_blank" rel="noreferrer"><Send size={16} /> Telegram</a>
+        <ContactIcons />
       </div>}
     </div>
 
@@ -175,6 +175,7 @@ function CustomerChat({ user }) {
           {!admin && <>
             <a className="c-icon" href={`tel:${seller?.phone}`} aria-label="Call the store"><Phone size={20} /></a>
             <a className="c-icon" href={seller?.telegram} target="_blank" rel="noreferrer" aria-label="Open Telegram"><Send size={20} /></a>
+            <a className="c-icon" href="https://wa.me/251946366666" target="_blank" rel="noreferrer" aria-label="Open WhatsApp"><MessageCircle size={20} /></a>
           </>}
         </div>
 

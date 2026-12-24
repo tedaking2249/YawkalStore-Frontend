@@ -1,3 +1,4 @@
+import { ContactIcons } from "./Contact";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -30,8 +31,7 @@ function QuickView({ p, close }) {
         {p.exchange === "yes" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}
         <div className="actions">
         <Link className="btn" to={"/chat?about=" + encodeURIComponent(p.name)}>Chat</Link> 
-          <a className="btn" href={`tel:${p.seller.phone}`}><Phone size={16} /> Call</a>
-          <a className="btn alt" href={p.seller.telegram} target="_blank" rel="noreferrer"><Send size={16} /> Telegram</a>
+          <ContactIcons />
         </div>
       </div>
     </div>, document.body);

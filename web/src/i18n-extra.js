@@ -126,6 +126,8 @@ Is it still available?=አሁንም አለ?
 What is the last price?=የመጨረሻ ዋጋው ስንት ነው?
 Where is your store?=መደብራችሁ የት ነው?
 Do you deliver?=ቤት ድረስ ታደርሳላችሁ?
+Contact us=ያግኙን
+Choose the app you like and message us.=የሚፈልጉትን መተግበሪያ መርጠው ይላኩልን።
 `;
 
 const rules = [
