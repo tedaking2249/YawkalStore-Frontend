@@ -1,3 +1,4 @@
+import AdminApp from "./AdminApp";
 import { Chats } from "./Chats";
 import { Chat } from "./Chat";
 import { currentUser, signOut } from "./auth";
@@ -27,6 +28,7 @@ export default function App() {
   const shared = { favs, toggle };
   const nav = links.map(([to, label, Icon]) =>
     <NavLink key={to} to={to} end><Icon size={20} /><span>{label}</span></NavLink>);
+  if (user?.role === "admin") return <AdminApp user={user} logout={logout} />;
   return <>
     <header>
       <Link to="/" className="logo">Mobile<b>Market</b></Link>

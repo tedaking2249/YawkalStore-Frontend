@@ -37,3 +37,5 @@ export async function signUp(name, email, password) {
 }
 export const signOut = () => sessionStorage.removeItem("session");
 export const persist = () => localStorage.setItem("products", JSON.stringify(products));
+export const allCustomers = () => [...demo, ...customers()]
+  .filter(u => u.role === "customer").map(({ name, email }) => ({ name, email }));
