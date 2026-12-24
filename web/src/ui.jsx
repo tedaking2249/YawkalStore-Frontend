@@ -28,7 +28,7 @@ function QuickView({ p, close }) {
         <strong>{money(p.price)}</strong>
         <table><tbody>{Object.entries(specsOf(p)).map(([k, v]) =>
           <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
-        {p.exchange === "yes" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}
+        {p.category === "phone" && p.exchange !== "no" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}
         <div className="actions">
         <Link className="btn" to={"/chat?about=" + encodeURIComponent(p.name)}>Chat</Link> 
           <ContactIcons />

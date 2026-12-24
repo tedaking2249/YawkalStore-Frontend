@@ -59,7 +59,7 @@ function ListingForm({ item, done }) {
         <Pick name="ram" label="RAM" options={rams} value={specs.RAM} optional />
         <Pick name="storage" label="Storage" options={storages} value={specs.Storage} />
       </>}
-      <label>Exchange allowed<select name="exchange" defaultValue={item.exchange || "no"}><option value="no">No</option><option value="yes">Yes</option></select></label>
+      <label>Exchange allowed<select name="exchange" defaultValue={item.exchange || "yes"}><option value="no">No</option><option value="yes">Yes</option></select></label>
       <label>Price (ETB)<input name="price" type="number" min="1" defaultValue={item.price} required /></label>
       <label className="lf-wide">Description<textarea name="description" rows="3" defaultValue={item.description} required /></label>
       {error && <p className="lf-wide a-danger" role="alert">{error}</p>}

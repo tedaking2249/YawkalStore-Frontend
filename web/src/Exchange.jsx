@@ -43,7 +43,7 @@ function Summary({ x, children }) {
 export function MyExchanges({ user }) {
   const { list, save, update, error } = useExchanges();
   const [params, setParams] = useSearchParams();
-  const wanted = products.find(p => p.id === params.get("product") && p.exchange === "yes");
+  const wanted = products.find(p => p.id === params.get("product") && p.category === "phone" && p.exchange !== "no");
   const mine = list.filter(x => x.email === user.email);
   const open = wanted && mine.some(x => x.productId === wanted.id && ["Pending", "Offer sent", "Accepted"].includes(x.status));
 

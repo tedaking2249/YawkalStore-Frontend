@@ -77,7 +77,7 @@ export function Detail(props) {
         <h2>{money(p.price)} {p.was > 0 && <s>{money(p.was)}</s>}</h2>
         <p>{p.description}</p>
         <table className="spec-table"><tbody>{Object.entries(specsOf(p)).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
-        {p.exchange === "yes" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}
+        {p.category === "phone" && p.exchange !== "no" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}
         <h3>Contact Yawkal Mobile</h3>
         <Link className="btn" to={"/chat?about=" + encodeURIComponent(p.name)}>Chat</Link> 
         <ContactIcons />
