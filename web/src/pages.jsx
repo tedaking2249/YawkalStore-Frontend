@@ -5,6 +5,7 @@ import { SlidersHorizontal } from "lucide-react";
 import { products } from "../../core/data";
 import { filterProducts, money } from "../../core/logic";
 import { Grid, Frame } from "./ui";
+import { Price, DealsHome } from "./Deals";
 import { specsOf } from "../../core/specs";
 import { similarTo } from "../../core/similar";
 
@@ -16,6 +17,7 @@ export function Home(props) {
         <Link className="btn" to="/phones">Explore phones</Link></div>
       <Link to={"/product/" + products[0].id}><Frame p={products[0]} big /></Link>
     </section>
+    <DealsHome {...props} />
     <h2>Recently added</h2><Grid items={filterProducts(products, {}).slice(0, 4)} {...props} />
     <h2>Discounted</h2><Grid items={products.filter(p => p.was)} {...props} />
   </>;
@@ -74,7 +76,7 @@ export function Detail(props) {
       <Frame p={p} big />
       <div>
         <small>{p.brand} - {p.condition} - Available</small><h1>{p.name}</h1>
-        <h2>{money(p.price)} {p.was > 0 && <s>{money(p.was)}</s>}</h2>
+        <h2><Price p={p} /></h2>
         <p>{p.description}</p>
         <table className="spec-table"><tbody>{Object.entries(specsOf(p)).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
         {p.category === "phone" && p.exchange !== "no" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}

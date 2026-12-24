@@ -11,6 +11,7 @@ import { persist, allCustomers } from "./auth";
 import { useChats, preview, shortTime } from "./chatStore";
 import { Chat } from "./Chat";
 import { Chats } from "./Chats";
+import { DealsAdmin } from "./Deals";
 import "./admin.css";
 import "./admin-polish.css";
 
@@ -104,7 +105,7 @@ import { Repeat } from "lucide-react";
 
 export default function AdminApp({ user, logout }) {
   const menu = [["/admin", "Dashboard", LayoutDashboard], ["/admin/listings", "Listings", Package],
-    ["/admin/prizes", "Prizes", Gift], ["/admin/exchanges", "Exchanges", Repeat], ["/chats", "Messages", MessageCircle], ["/admin/users", "Users", Users], ["/admin/analytics", "Analytics", BarChart3]];
+    ["/admin/deals", "Deals", Gift], ["/admin/prizes", "Prizes", Gift], ["/admin/exchanges", "Exchanges", Repeat], ["/chats", "Messages", MessageCircle], ["/admin/users", "Users", Users], ["/admin/analytics", "Analytics", BarChart3]];
   const { pathname } = useLocation();
   const title = menu.find(m => m[0] === pathname)?.[1] || "Messages";
   return <div className="a-shell">
@@ -123,6 +124,7 @@ export default function AdminApp({ user, logout }) {
         <Route path="/chats" element={<Chats user={user} />} />
         <Route path="/chat" element={<Chat user={user} />} />
         <Route path="/admin/prizes" element={<PrizesAdmin />} />
+        <Route path="/admin/deals" element={<DealsAdmin />} />
         <Route path="/admin/exchanges" element={<ExchangeAdmin />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>

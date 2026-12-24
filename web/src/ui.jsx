@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { Heart, Phone, Send, X } from "lucide-react";
+import { Price, Badge } from "./Deals";
 import { money } from "../../core/logic";
 import { specsOf } from "../../core/specs";
 
@@ -22,12 +23,12 @@ export function Grid({ items, favs, toggle }) {
     <article key={p.id}>
       <button className={`fav ${favs.includes(p.id) ? "on" : ""}`} onClick={() => toggle(p.id)}
         aria-label="Favorite"><Heart size={18} /></button>
-      {p.was > 0 && <em>Sale</em>}
+      <Badge p={p} />
       <Link to={`/product/${p.id}`}>
         <Frame p={p} />
         <small>{p.brand} - {p.condition}</small>
         <h3>{p.name}</h3>
-        <strong>{money(p.price)}</strong> {p.was > 0 && <s>{money(p.was)}</s>}
+        <Price p={p} />
       </Link>
     </article>)}</div>;
 }

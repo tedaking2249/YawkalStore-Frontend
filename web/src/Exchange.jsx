@@ -4,6 +4,7 @@ import { products } from "../../core/data";
 import { money } from "../../core/logic";
 import { shrinkImage } from "./chatStore";
 import "./exchange.css";
+import { dealPrice } from "./Deals";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("exchanges")) || []; } catch { return []; } };
 
@@ -55,7 +56,7 @@ export function MyExchanges({ user }) {
     try { if (file?.size) photo = await shrinkImage(file, 500); } catch {}
     const d = Object.fromEntries(form);
     const ok = save([{ ...d, photo, id: String(Date.now()), email: user.email, name: user.name, productId: wanted.id,
-      wanted: wanted.brand + " " + wanted.name, price: wanted.price, status: "Pending" }, ...load()]);
+      wanted: wanted.brand + " " + wanted.name, price: dealPrice(wanted), status: "Pending" }, ...load()]);
     if (ok) setParams({});
   };
   const pick = (name, label, options) => <label>{label}<select name={name} required>
@@ -65,7 +66,7 @@ export function MyExchanges({ user }) {
     <h2>My exchanges</h2>
     {error && <p className="ex-error">{error}</p>}
     {wanted && !open && <form className="ex-card ex-form" onSubmit={submit}>
-      <h3 className="ex-wide">Exchange for {wanted.brand} {wanted.name} ({money(wanted.price)})</h3>
+      <h3 className="ex-wide">Exchange for {wanted.brand} {wanted.name} ({money(dealPrice(wanted))})</h3>
       <label>Your phone brand<input name="brand" required /></label>
       <label>Model<input name="model" required /></label>
       {pick("ram", "RAM", ["2 GB", "3 GB", "4 GB", "6 GB", "8 GB", "12 GB", "16 GB"])}

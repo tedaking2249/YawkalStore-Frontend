@@ -1,0 +1,8 @@
+.deal-banner{margin:24px 0 12px;padding:20px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#e11d48,#f59e0b)}
+.deals{display:grid;gap:12px;max-width:640px}
+.deal-card{display:grid;gap:10px;padding:16px;border-radius:16px;background:var(--card)}
+.deal-card label{display:grid;gap:4px}
+.deal-picks{display:grid;gap:6px;max-height:220px;overflow:auto}
+.deal-card .deal-picks label{display:flex;gap:8px;align-items:center}
+.deal-picks input{width:auto}
+.deal-actions{display:flex;gap:8px;flex-wrap:wrap}
