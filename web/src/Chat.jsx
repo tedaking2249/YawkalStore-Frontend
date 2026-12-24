@@ -24,8 +24,13 @@ function useVisibleHeight(ref) {
     if (!view) return;
     const fit = () => {
       if (!ref.current) return;
-      ref.current.style.height = view.height + "px";
-      ref.current.style.top = view.offsetTop + "px";
+      const box = ref.current, msgs = box.querySelector(".c-msgs");
+      const atEnd = msgs && msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 80;
+      const force = window.innerWidth <= 760 && box.classList.contains("opened") ? "important" : "";
+      box.style.setProperty("height", view.height + "px", force);
+      box.style.setProperty("top", view.offsetTop + "px", force);
+      if (atEnd) msgs.scrollTop = msgs.scrollHeight;
+      
     };
     fit();
     view.addEventListener("resize", fit);
