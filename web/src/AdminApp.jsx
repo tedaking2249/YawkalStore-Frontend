@@ -1,3 +1,6 @@
+import { UsersPage } from "./Users";
+import { Analytics } from "./Analytics";
+import { BarChart3 } from "lucide-react";
 import { LangButton } from "./i18n";
 import { useState } from "react";
 import { Routes, Route, NavLink, Link, Navigate, useLocation } from "react-router-dom";
@@ -9,6 +12,7 @@ import { useChats, preview, shortTime } from "./chatStore";
 import { Chat } from "./Chat";
 import { Chats } from "./Chats";
 import "./admin.css";
+import "./admin-polish.css";
 
 const chatLink = email => "/chat?user=" + encodeURIComponent(email);
 const Dot = ({ text }) => <span className="a-dot">{text?.[0]}</span>;
@@ -90,9 +94,17 @@ const Customers = () => <Card>{allCustomers().map(c =>
   <div className="a-item" key={c.email}><Dot text={c.name} /><div><b>{c.name}</b><small>{c.email}</small></div>
     <Link className="btn" to={chatLink(c.email)}>Chat</Link></div>)}</Card>;
 
+import { ListingsPage } from "./ListingsPage";
+
+import { PrizesAdmin } from "./Prizes";
+import { Gift } from "lucide-react";
+
+import { ExchangeAdmin } from "./Exchange";
+import { Repeat } from "lucide-react";
+
 export default function AdminApp({ user, logout }) {
   const menu = [["/admin", "Dashboard", LayoutDashboard], ["/admin/listings", "Listings", Package],
-    ["/chats", "Messages", MessageCircle], ["/admin/customers", "Customers", Users]];
+    ["/admin/prizes", "Prizes", Gift], ["/admin/exchanges", "Exchanges", Repeat], ["/chats", "Messages", MessageCircle], ["/admin/users", "Users", Users], ["/admin/analytics", "Analytics", BarChart3]];
   const { pathname } = useLocation();
   const title = menu.find(m => m[0] === pathname)?.[1] || "Messages";
   return <div className="a-shell">
@@ -102,13 +114,16 @@ export default function AdminApp({ user, logout }) {
       <button onClick={logout}><LogOut size={19} /><span>Sign out</span></button>
     </nav>
     <div className="a-main">
-      <header className="a-top"><h1>{title}</h1><div style={{ display: "flex", gap: 10 }}><LangButton /><Dot text={user.name} /></div></header>
+      <header className="a-top">{pathname === "/chat" ? <Link className="btn" to="/chats">Back to chats</Link> : <h1>{title}</h1>}<div style={{ display: "flex", gap: 10 }}><LangButton /><Dot text={user.name} /></div></header>
       <Routes>
         <Route path="/admin" element={<Dashboard />} />
-        <Route path="/admin/listings" element={<Listings />} />
-        <Route path="/admin/customers" element={<Customers />} />
+        <Route path="/admin/listings" element={<ListingsPage />} />
+        <Route path="/admin/users" element={<UsersPage />} />
+        <Route path="/admin/analytics" element={<Analytics />} />
         <Route path="/chats" element={<Chats user={user} />} />
         <Route path="/chat" element={<Chat user={user} />} />
+        <Route path="/admin/prizes" element={<PrizesAdmin />} />
+        <Route path="/admin/exchanges" element={<ExchangeAdmin />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </div>

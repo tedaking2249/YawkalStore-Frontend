@@ -1,0 +1,22 @@
+/* PHONE DESIGN ONLY. Desktop styles are not affected. */
+@media(max-width:760px){
+ html,body{max-width:100%;overflow-x:hidden}
+ main{padding:14px 12px}
+ header.n-bar{gap:8px;padding:10px 12px}
+ .n-bar .logo{font-size:17px;gap:6px}.n-bar .mark{width:32px;height:32px}
+ .n-actions{gap:6px}.n-actions .lang-btn{padding:7px 10px;font-size:13px}.n-actions>a.n-in{padding:8px 12px;font-size:14px}
+ .hero{gap:8px;padding:22px;border-radius:20px}.hero h1{font-size:27px}
+ .hero .stage.big{height:220px}.hero .big .phone{scale:1.05}
+ .detail{gap:14px}.detail .stage.big{height:300px}.detail .big .phone,.detail .big .gadget{scale:1.4}
+ .detail .btn{margin-bottom:8px}
+ .bar{flex-wrap:wrap}.bar h2{flex:1 0 100%}.bar select{flex:1;min-width:0}
+ input,select,textarea{font-size:16px}
+ .a-main{padding:14px 12px 96px;gap:12px}.a-top h1{font-size:22px}
+ .a-side{gap:0}.a-side strong{display:none}
+ .a-side a,.a-side button{flex:1;min-width:0;font-size:10px}
+ .a-side span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .a-stats{grid-template-columns:1fr 1fr;gap:10px}.a-stat{flex-direction:column;align-items:flex-start;gap:8px}
+ .a-stat b{font-size:18px}.a-card{padding:14px}.a-cols{grid-template-columns:minmax(0,1fr)}
+ .a-item>div{flex-basis:calc(100% - 60px)}
+ .a-main .chats h2{display:none}
+}

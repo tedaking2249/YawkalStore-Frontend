@@ -71,3 +71,30 @@ label.c-icon{position:relative}label.c-icon:focus-within{outline:2px solid var(-
 }
 .chat .c-compose form{padding:0}
 .chat .c-compose .c-file{width:1px;padding:0;border:0}
+
+
+/* separate pages: conversation only */
+.chat.chat{grid-template-columns:minmax(0,1fr)}
+.chat.chat .c-side{display:none}
+.chat.chat .c-main{display:flex}
+.chat.chat .c-head .c-back{display:grid}
+.chat.chat .c-blank .c-back{display:inline-flex}
+.a-main .chats{width:100%;margin:0}.a-main .chats h2{display:none}
+.chat .c-blank .c-back{display:none}
+@media(max-width:760px){.chat .c-blank .c-back{display:inline-flex}}
+
+/* admin chat stays inside the admin layout */
+.a-shell .chat{position:static;z-index:auto;width:100%;height:calc(100dvh - 112px)!important;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.a-shell .chat .c-head{padding-top:10px}
+@media(max-width:760px){.a-shell .chat{height:calc(100dvh - 170px)!important}}
+
+/* wide admin chat */
+.a-shell .a-main:has(.chat){max-width:none;margin:0;padding:8px;gap:0}
+.a-shell .a-main:has(.chat) .a-top{display:none}
+.a-shell .a-main .chat{height:calc(100dvh - 16px)!important}
+.a-shell .chat .c-msgs{padding-left:20px;padding-right:20px}
+.a-shell .chat .c-compose{padding-left:12px;padding-right:12px}
+@media(max-width:760px){
+ .a-shell .a-main:has(.chat){padding:4px 4px 68px}
+ .a-shell .a-main .chat{height:calc(100dvh - 72px)!important}
+}

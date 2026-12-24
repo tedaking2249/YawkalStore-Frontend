@@ -29,9 +29,9 @@ export function useChats() {
   return chats;
 }
 
-export function sendMessage(email, user, content) {
+export function sendMessage(email, user, content, name) {
   const all = load();
-  const thread = all[email] || { name: user.name, messages: [] };
+  const thread = all[email] || { name: name || user.name, messages: [] };
   thread.messages.push({ from: user.role, at: Date.now(), ...content });
   thread.read = { ...thread.read, [user.role]: Date.now() };
   all[email] = thread;

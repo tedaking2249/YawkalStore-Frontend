@@ -1,3 +1,4 @@
+import { extra, applyRules } from "./i18n-extra";
 // Amharic localization. Edit the dictionary below to change any wording.
 const am = `
 Home=መነሻ
@@ -102,10 +103,14 @@ Yesterday=ትናንት
 Photo=ፎቶ
 `;
 const dict = Object.fromEntries(am.trim().split("\n").map(line => line.split("=")));
+Object.assign(dict, extra);
 const lang = localStorage.getItem("lang") || "en";
 
-function t(text) {
+export function t(text) {
+  if (localStorage.getItem("lang") !== "am") return text;
   const key = text.trim();
+  const ruled = applyRules(key);
+  if (ruled) return text.replace(key, () => ruled);
   if (dict[key]) return text.replace(key, () => dict[key]);
   return text.replace(/ETB\s?([\d,]+)/g, "$1 ብር").replace(/^Delete (.+)\?$/, "$1 ይሰረዝ?");
 }

@@ -22,3 +22,5 @@
  .a-side strong{display:none}.a-side a,.a-side button{flex-direction:column;gap:2px;margin:0;padding:6px;font-size:11px}
  .a-item{flex-wrap:wrap}
 }
+.a-log{list-style:none;padding:0 0 12px 52px;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.a-meter .a-label{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

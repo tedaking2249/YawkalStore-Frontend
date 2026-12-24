@@ -1,0 +1,7 @@
+.an-range{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.an-range button{border-radius:99px}
+.an-range button.on{background:var(--p);color:#fff}.an-range span{margin-left:auto;color:var(--mute)}
+.an-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.an-kpis button{display:grid;text-align:left;transition:.2s}.an-kpis button:hover{transform:translateY(-3px)}
+.an-kpis button.on{border-color:var(--p);background:#eef2ff}.an-kpis b{font-size:26px}
+.an-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.an-wide{grid-column:1/-1}
+@media(max-width:900px){.an-grid{grid-template-columns:minmax(0,1fr)}}

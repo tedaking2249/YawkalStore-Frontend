@@ -1,9 +1,10 @@
+import { Chat } from "./Chat";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { STORE_NAME, useChats, unread, preview, shortTime } from "./chatStore";
 import "./chat.css";
 
-export function Chats({ user }) {
+function ChatList({ user }) {
   const admin = user.role === "admin";
   const chats = useChats();
   const [q, setQ] = useState("");
@@ -25,4 +26,10 @@ export function Chats({ user }) {
         <span className="c-meta"><small>{shortTime(c.last.at)}</small>{c.count > 0 && <i>{c.count}</i>}</span>
       </Link>)}
   </div>;
+}
+
+
+// Admin gets the side-by-side chat. Customers keep the simple list.
+export function Chats(props) {
+  return props.user?.role === "admin" ? <Chat {...props} /> : <ChatList {...props} />;
 }

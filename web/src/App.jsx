@@ -1,3 +1,4 @@
+import { Trophy } from "lucide-react";
 import { LangButton } from "./i18n";
 import { useState, useEffect } from "react";
 import { Routes, Route, NavLink, Link, Navigate, useNavigate, useLocation } from "react-router-dom";
@@ -12,7 +13,9 @@ import { currentUser, signOut } from "./auth";
 import { useChats, unread } from "./chatStore";
 import "./nav.css";
 
-const links = [["/", "Home", HomeIcon], ["/phones", "Phones", Smartphone], ["/accessories", "Accessories", Headphones]];
+import { Winners } from "./Prizes";
+import { MyExchanges } from "./Exchange";
+const links = [["/", "Home", HomeIcon], ["/phones", "Phones", Smartphone], ["/winners", "Winners", Trophy], ["/accessories", "Accessories", Headphones]];
 
 export default function App() {
   const [favs, setFavs] = useState(() => {
@@ -50,7 +53,7 @@ export default function App() {
       <form onSubmit={search}><Search size={18} /><input name="q" placeholder="Search phones, accessories" /></form>
       <div className="n-actions"><LangButton />
         {item("/favorites", "Favorites", Heart, favs.length)}
-        {item("/chat", "Messages", MessageCircle, count)}
+        {item("/chats", "Messages", MessageCircle, count)}
         {!user ? <>
           <Link className="n-in" to="/login"><UserRound size={18} /> Sign in</Link>
         </> : <div className="n-user">
@@ -60,6 +63,7 @@ export default function App() {
             <div className="n-menu">
               <b>{user.name}</b><small>{user.email}</small>
               <Link to="/favorites"><Heart size={17} /> Favorites</Link>
+              <Link to="/exchange"><Smartphone size={17} /> My exchanges</Link>
               <Link to="/chats"><MessagesSquare size={17} /> All chats</Link>
               <button onClick={logout}><LogOut size={17} /> Sign out</button>
             </div>
@@ -79,10 +83,12 @@ export default function App() {
         <Route path="/chat" element={guard(<Chat key={user?.email} user={user} />)} />
         <Route path="/login" element={<Login onLogin={setUser} />} />
         <Route path="/signup" element={<Signup onLogin={setUser} />} />
+        <Route path="/winners" element={<Winners />} />
+        <Route path="/exchange" element={guard(<MyExchanges user={user} />)} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </main>
     <footer>Browse here, then contact the seller directly.</footer>
-    <nav className="bottom">{links.map(l => item(...l))}{item("/favorites", "Favorites", Heart)}{item("/chat", "Messages", MessageCircle, count)}</nav>
+    <nav className="bottom">{links.map(l => item(...l))}{item("/favorites", "Favorites", Heart)}{item("/chats", "Messages", MessageCircle, count)}</nav>
   </>;
 }

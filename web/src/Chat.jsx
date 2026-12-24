@@ -1,11 +1,13 @@
+import { t as tr } from "./i18n";
 import { useState, useEffect, useRef, Fragment } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { ArrowLeft, Send, Phone, Smile, ImagePlus, Search, Check, CheckCheck, ChevronDown, X, MessageCircle } from "lucide-react";
 import { products } from "../../core/data";
 import { money } from "../../core/logic";
 import {
   STORE_NAME, useChats, sendMessage, markRead, unread, preview, clock, dayLabel, shortTime, shrinkImage
 } from "./chatStore";
+import { allCustomers } from "./auth";
 import "./chat.css";
 
 const EMOJI = ["😀", "😊", "😂", "😍", "🤔", "👍", "🙏", "👌", "🔥", "🎉", "❤️", "📱", "🎧", "🔋", "💰", "📍"];
@@ -40,7 +42,14 @@ function ProductCard({ product }) {
   </Link>;
 }
 
-export function Chat({ user }) {
+// Every customer appears in the admin list, with or without messages.
+function withAllCustomers(chats) {
+  const all = {};
+  allCustomers().forEach(c => { all[c.email] = { name: c.name, messages: [] }; });
+  return { ...all, ...chats };
+}
+
+function CustomerChat({ user }) {
   const admin = user.role === "admin";
   const [params] = useSearchParams();
   const chats = useChats();
@@ -56,7 +65,8 @@ export function Chat({ user }) {
 
   const thread = chats[active];
   const messages = thread?.messages || [];
-  const title = admin ? thread?.name : STORE_NAME;
+  const customer = admin ? allCustomers().find(c => c.email === active) : null;
+  const title = admin ? thread?.name || customer?.name : STORE_NAME;
   const seenAt = thread?.read?.[admin ? "customer" : "admin"] || 0;
   const seller = products[0]?.seller;
 
@@ -78,10 +88,11 @@ export function Chat({ user }) {
     box.style.height = Math.min(box.scrollHeight + 2, 140) + "px";
   }, [text, active]);
 
-  const open = email => { setActive(email); setText(""); setEmoji(false); setError(""); };
+  const go = useNavigate();
+  const open = email => go(email ? "/chat?user=" + encodeURIComponent(email) : "/chats");
 
   const deliver = content => {
-    const ok = sendMessage(active, user, content);
+    const ok = sendMessage(active, user, content, customer?.name);
     setError(ok ? "" : "This browser's storage is full, so the message was not sent.");
     return ok;
   };
@@ -109,9 +120,16 @@ export function Chat({ user }) {
     if (e.key === "Enter" && !e.shiftKey && !touch && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
   };
 
-  const threads = Object.entries(chats)
+  // Like the customer side, the admin lands straight in a conversation (desktop).
+  useEffect(() => {
+    if (!admin || active || window.innerWidth <= 760) return;
+    const latest = Object.entries(chats).sort((a, b) => b[1].messages.at(-1).at - a[1].messages.at(-1).at)[0];
+    if (latest) setActive(latest[0]);
+  }, [chats]);
+
+  const threads = Object.entries(withAllCustomers(chats))
     .filter(([, t]) => t.name.toLowerCase().includes(query.toLowerCase()))
-    .sort((a, b) => b[1].messages.at(-1).at - a[1].messages.at(-1).at);
+    .sort((a, b) => (b[1].messages.at(-1)?.at || 0) - (a[1].messages.at(-1)?.at || 0));
 
   return <div ref={root} className={`chat ${active ? "opened" : ""} ${admin ? "is-admin" : ""}`}>
     <div className="c-side">
@@ -129,8 +147,8 @@ export function Chat({ user }) {
             const last = t.messages.at(-1), count = unread(t, "admin");
             return <button key={email} className={`c-thread ${email === active ? "on" : ""}`} onClick={() => open(email)}>
               <Avatar name={t.name} />
-              <span><b>{t.name}</b><small>{last.from === "admin" && "You: "}{preview(last)}</small></span>
-              <span className="c-meta"><small>{shortTime(last.at)}</small>{count > 0 && <i>{count}</i>}</span>
+              <span><b>{t.name}</b><small>{last?.from === "admin" && "You: "}{last ? preview(last) : "No messages yet"}</small></span>
+              <span className="c-meta"><small>{last ? shortTime(last.at) : ""}</small>{count > 0 && <i>{count}</i>}</span>
             </button>;
           })}
         </div>
@@ -144,14 +162,14 @@ export function Chat({ user }) {
     </div>
 
     <section className="c-main">
-      {!active || (admin && !thread) ? <div className="c-blank">
+      {!active || (admin && !thread && !customer) ? <div className="c-blank">
         <MessageCircle size={44} /><p>Select a conversation to reply.</p>
         <button className="c-back btn" onClick={() => open(null)}>Back to inbox</button>
       </div> : <>
         <div className="c-head">
           {admin
             ? <button className="c-icon c-back" onClick={() => open(null)} aria-label="Back to inbox"><ArrowLeft size={20} /></button>
-            : <Link className="c-icon c-back" to="/" aria-label="Back to store"><ArrowLeft size={20} /></Link>}
+            : <Link className="c-icon c-back" to="/chats" aria-label="Back to chats"><ArrowLeft size={20} /></Link>}
           <Avatar name={title} />
           <span className="c-title"><b>{title}</b><small>{admin ? active : "Official store chat"}</small></span>
           {!admin && <>
@@ -191,7 +209,7 @@ export function Chat({ user }) {
             <button className="c-icon" onClick={() => setProduct(null)} aria-label="Remove product"><X size={18} /></button>
           </div>}
           {!text && <div className="c-quick">
-            {QUICK[user.role]?.map(q => <button key={q} onClick={() => { setText(q); input.current?.focus(); }}>{q}</button>)}
+            {QUICK[user.role]?.map(q => <button key={q} onClick={() => { setText(tr(q)); input.current?.focus(); }}>{q}</button>)}
           </div>}
           {emoji && <div className="c-emoji">
             {EMOJI.map(x => <button key={x} type="button" onClick={() => setText(t => t + x)}>{x}</button>)}
@@ -209,4 +227,9 @@ export function Chat({ user }) {
       </>}
     </section>
   </div>;
+}
+
+
+export function Chat(props) {
+  return props.user?.role === "admin" ? <CustomerChat {...props} /> : <CustomerChat {...props} />;
 }

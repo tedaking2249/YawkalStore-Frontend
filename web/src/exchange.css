@@ -1,0 +1,20 @@
+.ex{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start}
+.ex-card{display:grid;gap:10px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.ex-card header{display:flex;justify-content:space-between;gap:8px}
+.ex-tag{font:700 12px system-ui;border-radius:99px;padding:4px 10px;background:#e0e7ff;color:#3730a3;white-space:nowrap}
+.ex-tag.Pending{background:#fbf3dc;color:#8a6a10}.ex-tag.Accepted,.ex-tag.Completed{background:#dcfce7;color:#166534}
+.ex-tag.Declined,.ex-tag.Rejected,.ex-tag.Cancelled{background:#fee2e2;color:#b91c1c}
+.ex-phone{display:flex;gap:12px}.ex-phone img{width:72px;height:72px;object-fit:cover;border-radius:12px}.ex-phone div{display:grid;min-width:0;overflow-wrap:anywhere}
+.ex-offer{padding:10px 12px;border-radius:12px;background:#fbf3dc;color:#5c4708}
+.ex-form{grid-template-columns:1fr 1fr;max-width:640px}.ex-wide{grid-column:1/-1}
+.ex textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px}
+.ex-respond{display:grid;gap:10px}.ex-actions{display:flex;gap:8px}
+.ex-filters{display:flex;gap:8px;overflow-x:auto}.ex-filters button{white-space:nowrap;border-radius:99px}.ex-filters button.on{background:#151c2f;color:#fff}
+.ex-empty{padding:30px;text-align:center;color:var(--mute)}.ex-error{color:#b91c1c}
+.ex-btn{margin:0 0 8px}
+@media(max-width:760px){
+ .ex-form{grid-template-columns:minmax(0,1fr)}.ex-grid{grid-template-columns:minmax(0,1fr)}
+ .a-shell .a-side{justify-content:flex-start;overflow-x:auto}
+ .a-shell .a-side a,.a-shell .a-side button{flex:1 0 64px}
+}

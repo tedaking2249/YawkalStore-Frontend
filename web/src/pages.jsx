@@ -4,6 +4,7 @@ import { Phone, Send, SlidersHorizontal } from "lucide-react";
 import { products } from "../../core/data";
 import { filterProducts, money } from "../../core/logic";
 import { Grid, Frame } from "./ui";
+import { specsOf } from "../../core/specs";
 
 export function Home(props) {
   return <>
@@ -68,6 +69,8 @@ export function Detail(props) {
         <small>{p.brand} - {p.condition} - Available</small><h1>{p.name}</h1>
         <h2>{money(p.price)} {p.was > 0 && <s>{money(p.was)}</s>}</h2>
         <p>{p.description}</p>
+        <table className="spec-table"><tbody>{Object.entries(specsOf(p)).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+        {p.exchange === "yes" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}
         <h3>Contact {p.seller.name}</h3>
         <Link className="btn" to={"/chat?about=" + encodeURIComponent(p.name)}>Chat</Link> 
         <a className="btn" href={`tel:${p.seller.phone}`}><Phone size={16} /> Call</a>{" "}

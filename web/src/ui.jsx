@@ -3,9 +3,10 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { Heart, Phone, Send, X } from "lucide-react";
 import { money } from "../../core/logic";
-import { specs } from "../../core/specs";
+import { specsOf } from "../../core/specs";
 
 function Art({ p }) {
+  if (p.image) return <img className="p-photo" src={p.image} alt={p.name} />;
   const bg = { background: `linear-gradient(150deg, ${p.colors[0]}, ${p.colors[1]})` };
   return <div className={p.category === "phone" ? "phone" : "gadget"}><div style={bg}>{p.brand}</div></div>;
 }
@@ -24,8 +25,9 @@ function QuickView({ p, close }) {
         <small>{p.brand} - {p.condition}</small>
         <h2>{p.name}</h2>
         <strong>{money(p.price)}</strong>
-        <table><tbody>{Object.entries(specs[p.id] || {}).map(([k, v]) =>
+        <table><tbody>{Object.entries(specsOf(p)).map(([k, v]) =>
           <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
+        {p.exchange === "yes" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}
         <div className="actions">
         <Link className="btn" to={"/chat?about=" + encodeURIComponent(p.name)}>Chat</Link> 
           <a className="btn" href={`tel:${p.seller.phone}`}><Phone size={16} /> Call</a>
