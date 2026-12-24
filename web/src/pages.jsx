@@ -91,5 +91,10 @@ export function Detail(props) {
 }
 
 export function Favorites(props) {
-  return <><h2>Favorites</h2><Grid items={products.filter(p => props.favs.includes(p.id))} {...props} /></>;
+  const items = products.filter(p => props.favs.includes(p.id));
+  return <>
+    <div className="bar"><h2>Favorites <i>{items.length}</i></h2></div>
+    {items.length ? <Grid items={items} {...props} />
+      : <p className="empty">No favorites yet. <Link to="/phones"><b>Explore phones</b></Link></p>}
+  </>;
 }
