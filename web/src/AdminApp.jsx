@@ -1,3 +1,4 @@
+import { LangButton } from "./i18n";
 import { useState } from "react";
 import { Routes, Route, NavLink, Link, Navigate, useLocation } from "react-router-dom";
 import { LayoutDashboard, Package, MessageCircle, Users, LogOut, Smartphone, Headphones, Clock, Wallet, Pencil, Trash2 } from "lucide-react";
@@ -96,12 +97,12 @@ export default function AdminApp({ user, logout }) {
   const title = menu.find(m => m[0] === pathname)?.[1] || "Messages";
   return <div className="a-shell">
     <nav className="a-side">
-      <strong>Mobile<em>Market</em></strong>
+      <strong><img className="mark" src="/logo.png" alt="" />Yawkal <em>Mobile</em></strong>
       {menu.map(([to, label, Icon]) => <NavLink key={to} to={to} end><Icon size={19} /><span>{label}</span></NavLink>)}
       <button onClick={logout}><LogOut size={19} /><span>Sign out</span></button>
     </nav>
     <div className="a-main">
-      <header className="a-top"><h1>{title}</h1><Dot text={user.name} /></header>
+      <header className="a-top"><h1>{title}</h1><div style={{ display: "flex", gap: 10 }}><LangButton /><Dot text={user.name} /></div></header>
       <Routes>
         <Route path="/admin" element={<Dashboard />} />
         <Route path="/admin/listings" element={<Listings />} />

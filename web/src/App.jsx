@@ -1,3 +1,4 @@
+import { LangButton } from "./i18n";
 import { useState, useEffect } from "react";
 import { Routes, Route, NavLink, Link, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { Home as HomeIcon, Smartphone, Headphones, Heart, MessageCircle, Search, LogOut, UserRound, MessagesSquare } from "lucide-react";
@@ -44,10 +45,10 @@ export default function App() {
 
   return <>
     <header className="n-bar">
-      <Link to="/" className="logo">Mobile<b>Market</b></Link>
+      <Link to="/" className="logo"><img className="mark" src="/logo.png" alt="" />Yawkal <b>Mobile</b></Link>
       <nav className="n-links">{links.map(l => item(...l))}</nav>
       <form onSubmit={search}><Search size={18} /><input name="q" placeholder="Search phones, accessories" /></form>
-      <div className="n-actions">
+      <div className="n-actions"><LangButton />
         {item("/favorites", "Favorites", Heart, favs.length)}
         {item("/chat", "Messages", MessageCircle, count)}
         {!user ? <>
