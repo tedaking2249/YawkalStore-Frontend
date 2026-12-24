@@ -6,3 +6,18 @@
 .deal-card .deal-picks label{display:flex;gap:8px;align-items:center}
 .deal-picks input{width:auto}
 .deal-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* deal form v2 */
+.deals{max-width:720px}
+.deal-card h3{margin-top:8px;font-size:15px}
+.deal-card .deal-banner{margin:0}
+.deal-card input:not([type=range]){width:100%;min-width:0;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px}
+.deal-card input[type=range]{width:100%;accent-color:var(--p)}
+.deal-chips{display:flex;flex-wrap:wrap;gap:8px}
+.deal-chips button,.deal-picks button{border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.deal-chips button{padding:8px 14px;border-radius:99px;font-weight:600}
+.deal-chips button.on{background:var(--p);border-color:var(--p);color:#fff}
+.deal-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.deals .deal-picks{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));max-height:280px;gap:8px}
+.deal-picks button{display:grid;gap:4px;text-align:left;padding:10px 12px;border-radius:12px}
+.deal-picks button.on{border:2px solid var(--p);background:#eef2ff;color:#111}
