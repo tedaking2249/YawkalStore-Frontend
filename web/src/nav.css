@@ -23,3 +23,6 @@
 
 .n-actions>a.n-in{display:flex;gap:8px;align-items:center;padding:9px 18px;border-radius:99px;background:var(--p);color:#fff;white-space:nowrap}
 .n-actions>a.n-in:hover{background:#4338ca}
+
+.n-bar form.n-hide{visibility:hidden}
+@media(max-width:760px){.n-bar form.n-hide{display:none}}

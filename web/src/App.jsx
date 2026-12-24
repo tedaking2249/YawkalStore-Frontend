@@ -51,7 +51,7 @@ export default function App() {
     <header className="n-bar">
       <Link to="/" className="logo"><img className="mark" src="/logo.png" alt="" />Yawkal <b>Mobile</b></Link>
       <nav className="n-links">{links.map(l => item(...l))}{item("/contact", "Contact us", Phone)}</nav>
-      <form onSubmit={search}><Search size={18} /><input name="q" placeholder="Search phones, accessories" /></form>
+      <form onSubmit={search} className={pathname === "/chats" ? "n-hide" : ""}><Search size={18} /><input name="q" placeholder="Search phones, accessories" /></form>
       <div className="n-actions"><LangButton />
         <Link className="c-top" to="/contact" aria-label="Contact us"><Phone size={20} /></Link>
         {item("/favorites", "Favorites", Heart, favs.length)}
