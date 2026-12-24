@@ -98,3 +98,9 @@ label.c-icon{position:relative}label.c-icon:focus-within{outline:2px solid var(-
  .a-shell .a-main:has(.chat){padding:4px 4px 68px}
  .a-shell .a-main .chat{height:calc(100dvh - 72px)!important}
 }
+
+/* mobile admin inbox: list first, then the conversation */
+@media(max-width:760px){
+ .chat.chat.is-admin:not(.opened) .c-side{display:flex}
+ .chat.chat.is-admin:not(.opened) .c-main{display:none}
+}
