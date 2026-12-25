@@ -1,13 +1,10 @@
-import { ContactIcons } from "./Contact";
 import { useState, useEffect } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { SlidersHorizontal } from "lucide-react";
 import { products } from "../../core/data";
 import { filterProducts, money } from "../../core/logic";
 import { Grid, Frame } from "./ui";
-import { Price, DealsHome } from "./Deals";
-import { specsOf } from "../../core/specs";
-import { similarTo } from "../../core/similar";
+import { DealsHome } from "./Deals";
 
 export function Home(props) {
   return <>
@@ -63,30 +60,6 @@ export function Catalog({ category, ...props }) {
         {items.length > page * 6 && <button className="btn more" onClick={() => setPage(page + 1)}>Load more</button>}
       </div>
     </div>
-  </>;
-}
-
-export function Detail(props) {
-  const { id } = useParams();
-  const p = products.find(x => x.id === id);
-  useEffect(() => { window.scrollTo(0, 0); }, [id]);
-  if (!p) return <p className="empty">Listing not found.</p>;
-  return <>
-    <div className="detail">
-      <Frame p={p} big />
-      <div>
-        <small>{p.brand} - {p.condition} - Available</small><h1>{p.name}</h1>
-        <h2><Price p={p} /></h2>
-        <p>{p.description}</p>
-        <table className="spec-table"><tbody>{Object.entries(specsOf(p)).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
-        {p.category === "phone" && p.exchange !== "no" && <Link className="btn ex-btn" to={"/exchange?product=" + p.id}>Request exchange</Link>}
-        <h3>Contact Yawkal Mobile</h3>
-        <Link className="btn" to={"/chat?about=" + encodeURIComponent(p.name)}>Chat</Link> 
-        <ContactIcons />
-      </div>
-    </div>
-    <h2>Similar</h2>
-    <Grid items={similarTo(p, products)} {...props} />
   </>;
 }
 
