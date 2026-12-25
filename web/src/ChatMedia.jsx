@@ -6,6 +6,14 @@ import "./media.css";
 export function MediaButtons({ send }) {
   const [busy, setBusy] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [secs, setSecs] = useState(0);
+  useEffect(() => {
+    setSecs(0);
+    if (!recording) return;
+    const start = Date.now();
+    const id = setInterval(() => setSecs(Math.floor((Date.now() - start) / 1000)), 250);
+    return () => clearInterval(id);
+  }, [recording]);
   const recorder = useRef(null), alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -53,6 +61,7 @@ export function MediaButtons({ send }) {
       <label className="c-icon" aria-label="Send a file"><Paperclip size={21} />
         <input type="file" accept=".pdf,.doc,.docx,.xlsx,.txt" onChange={picked} hidden /></label>
     </>}
+    {recording && <span className="md-timer" role="timer"><i /><span>Recording</span> <b>{Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</b></span>}
     <button type="button" className={"c-icon" + (recording ? " md-rec" : "")} onClick={voice}
       aria-label={recording ? "Stop and send" : "Record voice"}>{recording ? <Square size={20} /> : <Mic size={21} />}</button>
   </span>;

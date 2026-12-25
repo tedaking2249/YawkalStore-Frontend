@@ -119,3 +119,8 @@ label.c-icon{position:relative}label.c-icon:focus-within{outline:2px solid var(-
  .chat .c-compose textarea{order:-2;flex:1 1 calc(100% - 60px)}
  .chat .c-compose .c-send{order:-1}
 }
+
+/* voice recording timer */
+.md-timer{display:inline-flex;align-items:center;gap:6px;padding:0 8px;color:#dc2626;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.md-timer i{width:10px;height:10px;border-radius:50%;background:#dc2626;animation:md-blink 1s infinite}
+@keyframes md-blink{50%{opacity:.2}}
