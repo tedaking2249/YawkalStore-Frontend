@@ -40,51 +40,61 @@ export function Winners() {
 export function PrizesAdmin() {
   const [list, save] = useContests();
   const [filter, setFilter] = useState("All");
+  const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
-    const update = (id, changes) => save(list.map(c => c.id === id ? { ...c, ...changes } : c));
+  const update = (id, changes) => save(list.map(c => c.id === id ? { ...c, ...changes } : c));
   const add = e => {
     e.preventDefault();
     save([{ ...Object.fromEntries(new FormData(e.target)), id: String(Date.now()), winner: "", photo: "" }, ...list]);
-    e.target.reset();
+    setAdding(false); setFilter("All");
   };
   const draw = id => {
     const people = allCustomers();
-    if (people.length) update(id, { winner: people[Math.floor(Math.random() * people.length)].name });
+    if (!people.length) return setError("There are no customers to draw from yet.");
+    if (window.confirm("Draw a random winner now?")) update(id, { winner: people[Math.floor(Math.random() * people.length)].name });
   };
   const upload = async (id, file) => {
     if (!file) return;
-    try { update(id, { photo: await shrinkImage(file, 600) }); }
+    try { update(id, { photo: await shrinkImage(file, 600) }); setError(""); }
     catch { setError("That photo could not be read. Use a JPG or PNG."); }
   };
-  const stats = [["Contests", list.length], ["Winners", list.filter(c => c.winner).length],
-    ["Photos pending", list.filter(c => status(c) === "Needs photo").length]];
+  const count = f => list.filter(c => f === "All" || status(c) === f).length;
   const shown = list.filter(c => filter === "All" || status(c) === filter);
-  return <div className="pz">
-    <div className="pz-stats">{stats.map(([k, v]) => <div className="a-card" key={k}><small>{k}</small><h2>{v}</h2></div>)}</div>
-    <section className="a-card"><h3>New contest</h3>
-      <form className="a-form" onSubmit={add}>
-        <label>Contest name<input name="title" placeholder="Holiday draw" required /></label>
-        <label>Prize<input name="prize" placeholder="Wireless earbuds" required /></label>
-        <label>Draw date<input name="date" type="date" required /></label>
-        <button className="btn">Add contest</button>
-      </form></section>
-    <div className="pz-filters">{["All", "Upcoming", "Needs winner", "Needs photo", "Completed"].map(f =>
-      <button key={f} className={filter === f ? "on" : ""} onClick={() => setFilter(f)}>{f}</button>)}</div>
+  return <div className="pa">
+    <div className="pa-top">
+      <div><h2>Prize draws</h2><small>{list.length} contests, {list.filter(c => c.winner).length} winners</small></div>
+      <button className="btn" onClick={() => setAdding(!adding)}>{adding ? "Close" : "+ New contest"}</button>
+    </div>
+    {adding && <form className="a-card pa-form" onSubmit={add}>
+      <label>Contest name<input name="title" placeholder="Holiday draw" required /></label>
+      <label>Prize<input name="prize" placeholder="Wireless earbuds" required /></label>
+      <label>Draw date<input name="date" type="date" required /></label>
+      <button className="btn">Add contest</button>
+    </form>}
+    <div className="pa-tabs">{["All", "Upcoming", "Needs winner", "Needs photo", "Completed"].map(f =>
+      <button key={f} className={filter === f ? "on" : ""} onClick={() => setFilter(f)}><span>{f}</span> <b>{count(f)}</b></button>)}</div>
     {error && <p className="a-danger" role="alert">{error}</p>}
-    {!shown.length && <p className="pz-empty">No contests here yet.</p>}
+    {!shown.length && <div className="a-card pa-empty"><Gift size={36} /><p>No contests here yet.</p></div>}
     <datalist id="pz-people">{allCustomers().map(u => <option key={u.email} value={u.name} />)}</datalist>
-    <div className="pz-grid">{shown.map(c => <section className="a-card pz-manage" key={c.id}>
-      <header><span className={"pz-tag " + status(c).replace(" ", "-")}>{status(c)}</span>
-        <button className="a-danger" aria-label="Delete contest" onClick={() => window.confirm("Delete this contest?") && save(list.filter(x => x.id !== c.id))}><Trash2 size={16} /></button></header>
-      <div><h3>{c.prize}</h3><small>{c.title}</small><small><Calendar size={13} /> {date(c.date)}</small></div>
-      <form onSubmit={e => { e.preventDefault(); update(c.id, { winner: e.target.winner.value.trim() }); }}>
-        <input key={c.winner} name="winner" list="pz-people" defaultValue={c.winner} placeholder="Winner name" />
+    <div className="pa-grid">{shown.map(c => <section className="a-card pa-card" key={c.id}>
+      <header>
+        <span className="pa-icon">{c.winner ? <Trophy size={24} /> : <Gift size={24} />}</span>
+        <div><h3>{c.prize}</h3><small>{c.title}</small></div>
+        <button className="pa-del" aria-label="Delete contest" onClick={() => window.confirm("Delete this contest?") && save(list.filter(x => x.id !== c.id))}><Trash2 size={16} /></button>
+      </header>
+      <div className="pa-meta"><span><Calendar size={14} /> {date(c.date)}</span>
+        <span className={"pz-tag " + status(c).replace(" ", "-")}>{status(c) === "Upcoming" ? countdown(c.date) : status(c)}</span></div>
+      <ol className="pa-steps">
+        <li className="done">Created</li><li className={c.winner ? "done" : ""}>Winner</li><li className={c.winner && c.photo ? "done" : ""}>Photo</li>
+      </ol>
+      <form className="pa-winner" onSubmit={e => { e.preventDefault(); update(c.id, { winner: e.target.winner.value.trim() }); }}>
+        <input key={c.winner} name="winner" list="pz-people" defaultValue={c.winner} placeholder="Winner name" aria-label="Winner name" />
         <button className="btn">Save</button>
       </form>
-      {!c.winner ? <button onClick={() => draw(c.id)}><Shuffle size={15} /> Random draw</button>
-        : <label className="pz-drop">{c.photo ? <img src={c.photo} alt="Proof of handover" /> : <Camera size={26} />}
+      {!c.winner ? <button className="pa-draw" onClick={() => draw(c.id)}><Shuffle size={16} /> Random draw</button>
+        : <label className="pa-photo">{c.photo ? <img src={c.photo} alt="Proof of handover" /> : <Camera size={26} />}
           <span>{c.photo ? "Change proof photo" : "Upload proof photo"}</span>
-          <input type="file" accept="image/*" onChange={e => upload(c.id, e.target.files[0])} /></label>}
+          <input type="file" accept="image/*" hidden onChange={e => upload(c.id, e.target.files[0])} /></label>}
     </section>)}</div>
   </div>;
 }
