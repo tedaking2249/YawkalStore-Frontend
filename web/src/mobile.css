@@ -30,3 +30,8 @@
  .layout>aside.open select,.layout>aside.open input{width:100%;min-width:0}
  .layout>aside.open .f-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}
 }
+/* price ranges */
+.pr-range{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.pr-range b{width:100%;font-size:13px}
+.pr-range button{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:inherit;font-weight:600;cursor:pointer}
+.pr-range button.on{background:var(--p);border-color:var(--p);color:#fff}

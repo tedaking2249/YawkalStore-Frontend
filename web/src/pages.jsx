@@ -49,6 +49,14 @@ export function Catalog({ category, ...props }) {
       <aside className={open ? "open" : ""}>
         <div className="f-head"><b>Filters</b><button onClick={() => setOpen(false)} aria-label="Close">&times;</button></div>
         {select("condition", "Condition", ["New", "Used"])}
+        <div className="pr-range"><b>Price range</b>
+          {[["Under 10k", "", 10000], ["10k-20k", 10000, 20000], ["20k-30k", 20000, 30000], ["30k-50k", 30000, 50000], ["50k-100k", 50000, 100000], ["100k+", 100000, ""]].map(([label, min, max]) => {
+            const on = String(f.min || "") === String(min) && String(f.max || "") === String(max);
+            return <button type="button" key={label} className={on ? "on" : ""} aria-pressed={on}
+              onClick={() => { setF({ ...f, min: on ? "" : min, max: on ? "" : max }); setPage(1); }}>{label}</button>;
+          })}
+        </div>
+        <label>Min price (ETB)<input type="number" min="0" value={f.min || ""} onChange={e => set("min", e.target.value)} /></label>
         <label>Max price (ETB)<input type="number" min="0" value={f.max || ""} onChange={e => set("max", e.target.value)} /></label>
         <div className="f-actions">
         <button onClick={() => { setF({ sort: "new" }); setPage(1); }}>Reset all</button>
