@@ -26,7 +26,7 @@ export function DealsHome(props) {
   return load().filter(live).map(d => {
     const items = products.filter(p => d.ids.includes(p.id));
     return items.length > 0 && <section key={d.id}>
-      <div className="deal-banner"><b>{d.type}</b><h2>{d.title}</h2><small>{d.percent}% off until {d.end}</small></div>
+      <div className="hs-head" id={"deal-" + d.id}><h2>{d.title}</h2><span>{d.type} -{d.percent}%</span></div>
       <Grid items={items} {...props} />
     </section>;
   });

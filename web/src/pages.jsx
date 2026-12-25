@@ -1,3 +1,4 @@
+import HomeSlider from "./HomeSlider";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { SlidersHorizontal } from "lucide-react";
@@ -8,12 +9,7 @@ import { DealsHome } from "./Deals";
 
 export function Home(props) {
   return <>
-    <section className="hero">
-      <div><h1>Your next phone, one message away.</h1>
-        <p>New and used phones and genuine accessories.</p>
-        <Link className="btn" to="/phones">Explore phones</Link></div>
-      <Link to={"/product/" + products[0].id}><Frame p={products[0]} big /></Link>
-    </section>
+    <HomeSlider />
     <DealsHome {...props} />
     <h2>Recently added</h2><Grid items={filterProducts(products, {}).slice(0, 4)} {...props} />
     <h2>Discounted</h2><Grid items={products.filter(p => p.was)} {...props} />
