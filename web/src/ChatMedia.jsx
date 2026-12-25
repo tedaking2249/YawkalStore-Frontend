@@ -36,7 +36,7 @@ export function MediaButtons({ send }) {
     if (recording) return recorder.current.stop();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const rec = new MediaRecorder(stream), parts = [];
+      const rec = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }), parts = [];
       rec.ondataavailable = e => parts.push(e.data);
       rec.onstop = () => {
         stream.getTracks().forEach(t => t.stop());
