@@ -35,3 +35,20 @@
 .pr-range b{width:100%;font-size:13px}
 .pr-range button{padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:inherit;font-weight:600;cursor:pointer}
 .pr-range button.on{background:var(--p);border-color:var(--p);color:#fff}
+/* filter panel v2 */
+.layout>aside .fp-head{display:flex;justify-content:space-between;align-items:center;font-size:17px}
+.fp-head button{border:0;background:none;color:var(--p);font-weight:600;cursor:pointer}
+.fp-group{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.fp-group h4{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}
+.fp-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px}
+.fp-seg button,.fp-ranges button{color:inherit;font-weight:600;cursor:pointer}
+.fp-seg button{border:0;background:none;padding:8px;border-radius:9px}
+.fp-ranges{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.fp-ranges button{border:1px solid var(--line);background:var(--card);padding:9px 4px;border-radius:10px;font-size:13px}
+.fp-seg button.on,.fp-ranges button.on{background:var(--p);border-color:var(--p);color:#fff}
+.fp-inputs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.layout>aside .fp-inputs input{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+@media(max-width:760px){
+ .layout>aside.open{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}
+ .fp-ranges{grid-template-columns:repeat(3,1fr)}
+}

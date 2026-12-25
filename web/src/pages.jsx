@@ -47,21 +47,29 @@ export function Catalog({ category, ...props }) {
     <div className="layout">
       {open && <div className="f-shade" onClick={() => setOpen(false)} />}
       <aside className={open ? "open" : ""}>
-        <div className="f-head"><b>Filters</b><button onClick={() => setOpen(false)} aria-label="Close">&times;</button></div>
-        {select("condition", "Condition", ["New", "Used"])}
-        <div className="pr-range"><b>Price range</b>
-          {[["Under 10k", "", 10000], ["10k-20k", 10000, 20000], ["20k-30k", 20000, 30000], ["30k-50k", 30000, 50000], ["50k-100k", 50000, 100000], ["100k+", 100000, ""]].map(([label, min, max]) => {
+        <div className="fp-head"><b>Filters</b>
+          <button type="button" onClick={() => { setF({ sort: f.sort }); setPage(1); }}>Reset all</button></div>
+
+        <div className="fp-group"><h4>Condition</h4>
+          <div className="fp-seg">{["", "New", "Used"].map(c =>
+            <button type="button" key={c} className={(f.condition || "") === c ? "on" : ""} aria-pressed={(f.condition || "") === c}
+              onClick={() => set("condition", c)}>{c || "All"}</button>)}</div>
+        </div>
+
+        <div className="fp-group"><h4>Price range (ETB)</h4>
+          <div className="fp-ranges">{[["Under 10k", "", 10000], ["10k-20k", 10000, 20000], ["20k-30k", 20000, 30000], ["30k-50k", 30000, 50000], ["50k-100k", 50000, 100000], ["100k+", 100000, ""]].map(([label, min, max]) => {
             const on = String(f.min || "") === String(min) && String(f.max || "") === String(max);
             return <button type="button" key={label} className={on ? "on" : ""} aria-pressed={on}
               onClick={() => { setF({ ...f, min: on ? "" : min, max: on ? "" : max }); setPage(1); }}>{label}</button>;
-          })}
+          })}</div>
+          <div className="fp-inputs">
+            <input type="number" min="0" placeholder="Min" aria-label="Min price" value={f.min || ""} onChange={e => set("min", e.target.value)} />
+            <span>-</span>
+            <input type="number" min="0" placeholder="Max" aria-label="Max price" value={f.max || ""} onChange={e => set("max", e.target.value)} />
+          </div>
         </div>
-        <label>Min price (ETB)<input type="number" min="0" value={f.min || ""} onChange={e => set("min", e.target.value)} /></label>
-        <label>Max price (ETB)<input type="number" min="0" value={f.max || ""} onChange={e => set("max", e.target.value)} /></label>
-        <div className="f-actions">
-        <button onClick={() => { setF({ sort: "new" }); setPage(1); }}>Reset all</button>
-        <button className="btn only-mobile" onClick={() => setOpen(false)}>Apply ({items.length})</button>
-        </div>
+
+        <button type="button" className="btn only-mobile" onClick={() => setOpen(false)}>Show results ({items.length})</button>
       </aside>
       <div>
         <Grid items={items.slice(0, page * 6)} {...props} />
