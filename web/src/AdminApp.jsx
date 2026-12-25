@@ -151,3 +151,5 @@ export default function AdminApp({ user, logout }) {
   </div>;
 }
 import "./admin-ui.css";
+
+import "./admin-theme.css";

@@ -1,0 +1,20 @@
+/* Admin colours: deep teal with emerald. Change the values on the next line to re-theme. */
+.a-shell.a-shell{--p:#0f766e;--dark:#0b2e2b;--mid:#115e59;--gold:#34d399;--soft:#e6f6f2;--ink:#0f766e;--bg:#f3f7f6;--line:#e0ebe8}
+.a-shell.a-shell .a-side{background:var(--dark)}
+.a-shell.a-shell .a-side a,.a-shell.a-shell .a-side button{color:#a7c9c3}
+.a-shell.a-shell .a-side a:hover,.a-shell.a-shell .a-side button:hover{background:#ffffff14;color:#fff}
+.a-shell.a-shell .a-side a.active{background:var(--gold);color:var(--dark)}
+.a-shell.a-shell .a-side em{color:var(--gold)}
+.a-shell.a-shell :is(.a-stat i,.db-stats i,.db-row>i,.a-dot,.us-avatar,.pz-icon,.pz-media){background:var(--soft);color:var(--ink)}
+.a-shell.a-shell :is(.db-hero,.dl-preview,.pz-hero){background:linear-gradient(120deg,var(--dark),var(--mid))}
+.a-shell.a-shell :is(.db-hero>div>b,.dl-preview b){color:#6ee7b7}
+.a-shell.a-shell .dl-preview span{background:var(--gold);color:var(--dark)}
+.a-shell.a-shell :is(.db-bar u,.a-meter u){background:var(--p)}
+.a-shell.a-shell :is(.dl-layout h3 b,.pz-ticket){color:var(--ink)}
+.a-shell.a-shell .dl-picks button.on{background:var(--soft);border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}
+.a-shell.a-shell .dl-form input[type=range]{accent-color:var(--p)}
+.a-shell.a-shell :is(.an-kpis button.on,.ex-offer){background:var(--soft);border-color:var(--p);color:var(--dark)}
+.a-shell.a-shell :is(.ex-filters,.pz-filters,.an-range,.deal-chips) button.on{background:var(--p);border-color:var(--p);color:#fff}
+.a-shell.a-shell :is(input,select,textarea):focus{outline:3px solid #34d39955;border-color:var(--p)}
+.a-shell.a-shell .recharts-bar-rectangle path{fill:var(--p)}
+.a-shell.a-shell .recharts-area-curve{stroke:var(--p)}.a-shell.a-shell .recharts-area-area{fill:var(--p)}
