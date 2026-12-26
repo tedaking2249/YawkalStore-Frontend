@@ -1,6 +1,6 @@
 import { saveProduct, deleteProduct } from "./productsApi";
 import { useState } from "react";
-import { Plus, Pencil, Trash2, X, ImagePlus } from "lucide-react";
+import { Plus, Pencil, Trash2, X, ImagePlus, Smartphone, Headphones } from "lucide-react";
 import { products } from "../../core/data";
 import { money } from "../../core/logic";
 import { specsOf } from "../../core/specs";
@@ -18,17 +18,30 @@ function Pick({ name, label, options, value, optional }) {
     <option value="">Select</option>{all.map(o => <option key={o} value={o}>{o}</option>)}</select></label>;
 }
 
+function Chips({ name, label, options, value, optional }) {
+  const all = value && !options.includes(value) ? [value, ...options] : options;
+  return <fieldset className="nf-chips"><legend>{label}</legend>{all.map(o => <label key={o}>
+    <input type="radio" name={name} value={o} defaultChecked={o === value} required={!optional} /><span>{o}</span></label>)}</fieldset>;
+}
+
 function ListingForm({ item, done }) {
   const [category, setCategory] = useState(item.category || "phone");
   const [image, setImage] = useState(item.image || "");
   const [condition, setCondition] = useState(item.condition || "");
+  const [draft, setDraft] = useState({ brand: item.brand || "", name: item.name || "", price: item.price || "" });
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const specs = item.id ? specsOf(item) : {};
-  const upload = async e => {
-    const file = e.target.files[0];
+  const phone = category === "phone";
+  const read = async file => {
     if (!file) return;
     try { setImage(await shrinkImage(file, 600)); setError(""); }
     catch { setError("That photo could not be read. Use a JPG or PNG."); }
+  };
+  const change = e => {
+    const { name, value } = e.target;
+    if (name === "condition") setCondition(value);
+    if (name in draft) setDraft(d => ({ ...d, [name]: value }));
   };
   const submit = e => {
     e.preventDefault();
@@ -36,66 +49,75 @@ function ListingForm({ item, done }) {
     delete d.photo;
     d.price = Number(d.price);
     d.image = image;
-    if (category !== "phone") { d.ram = ""; d.storage = ""; d.exchange = "no"; }
+    d.category = category;
+    d.exchange = phone && d.exchange ? "yes" : "no";
+    if (!phone) { d.ram = ""; d.storage = ""; }
     const next = { ...item, ...d, was: d.price < item.was ? item.was : 0 };
-    saveProduct(next).then(done).catch(err => setError(err.message));
+    setBusy(true); setError("");
+    saveProduct(next).then(done).catch(err => { setError(err.message); setBusy(false); });
   };
+  const pick = (name, label, options, fallback) => <label>{label}<select name={name} defaultValue={item.inspection?.[name.slice(2)] || fallback}>{options.map(o => <option key={o}>{o}</option>)}</select></label>;
+
   return <div className="lf-overlay">
-    <form className="lf" onSubmit={submit} onChange={e => e.target.name === "condition" && setCondition(e.target.value)}>
-      <div className="lf-head"><h2>{item.id ? "Edit listing" : "Add listing"}</h2>
+    <form className="lf nf" onSubmit={submit} onChange={change}>
+      <div className="nf-head"><h2>{item.id ? "Edit listing" : "Add listing"}</h2>
         <button type="button" onClick={done} aria-label="Close"><X size={18} /></button></div>
-      <label className="lf-photo lf-wide">
-        {image ? <img src={image} alt="Preview" /> : <><ImagePlus size={28} /><span>Upload photo</span></>}
-        <input type="file" name="photo" accept="image/*" onChange={upload} /></label>
-      <label>Category<select name="category" value={category} onChange={e => setCategory(e.target.value)}>
-        <option value="phone">Phone</option><option value="accessory">Accessory</option></select></label>
-      {category === "phone"
-        ? <Pick name="brand" label="Brand" options={brands} value={item.brand} />
-        : <label>Brand<input name="brand" defaultValue={item.category === "accessory" ? item.brand : ""} placeholder="Type the brand" maxLength="60" pattern=".*\S.*" required /></label>}
-      <label>Model name<input name="name" defaultValue={item.name} required /></label>
-      <Pick name="condition" label="Condition" options={["New", "Used"]} value={item.condition} />
-      {category === "phone" && <>
-        <Pick name="ram" label="RAM" options={rams} value={specs.RAM} optional />
-        <Pick name="storage" label="Storage" options={storages} value={specs.Storage} />
-      </>}
-      {category === "phone" && <label>Exchange allowed<select name="exchange" defaultValue={item.exchange || "yes"}><option value="no">No</option><option value="yes">Yes</option></select></label>}
-      {category === "phone" && <>
-        <b className="lf-wide">Specifications (choose or type)</b>
-        <label>Screen size and type<input name="d_display" list="d_display" maxLength="60" required defaultValue={specs["Display"] || ""} /></label>
-        <datalist id="d_display">{["6.1\" OLED","6.5\" LCD","6.5\" AMOLED","6.7\" AMOLED","6.8\" AMOLED"].map(o => <option key={o} value={o} />)}</datalist>
-        <label>Processor<input name="d_processor" list="d_processor" maxLength="60" required defaultValue={specs["Processor"] || ""} /></label>
-        <datalist id="d_processor">{["Snapdragon 8 Gen 3","Snapdragon 685","Apple A15 Bionic","Apple A17 Pro","MediaTek Helio G99","Exynos 1380","Unisoc T606"].map(o => <option key={o} value={o} />)}</datalist>
-        <label>Rear camera<input name="d_rear" list="d_rear" maxLength="60" required defaultValue={specs["Rear camera"] || ""} /></label>
-        <datalist id="d_rear">{["13 MP","50 MP","64 MP","108 MP","200 MP","12 MP + 12 MP"].map(o => <option key={o} value={o} />)}</datalist>
-        <label>Front camera<input name="d_front" list="d_front" maxLength="60" required defaultValue={specs["Front camera"] || ""} /></label>
-        <datalist id="d_front">{["5 MP","8 MP","12 MP","16 MP","32 MP","50 MP"].map(o => <option key={o} value={o} />)}</datalist>
-        <label>Battery capacity<input name="d_battery" list="d_battery" maxLength="60" required defaultValue={specs["Battery"] || ""} /></label>
-        <datalist id="d_battery">{["3000 mAh","4000 mAh","4500 mAh","5000 mAh","6000 mAh"].map(o => <option key={o} value={o} />)}</datalist>
-        <label>Operating system<input name="d_os" list="d_os" maxLength="60" defaultValue={specs["Operating system"] || ""} /></label>
-        <datalist id="d_os">{["Android 13","Android 14","Android 15","iOS 17","iOS 18"].map(o => <option key={o} value={o} />)}</datalist>
-      </>}
-      {category === "phone" && !condition && <p className="lf-wide">Choose New or Used to see the matching details.</p>}
-      {category === "phone" && condition === "New" && <>
-        <b className="lf-wide">New phone details</b>
-        <label>Warranty<select name="n_warranty" defaultValue={item.inspection?.warranty || "12 months"}>{["No warranty", "3 months", "6 months", "12 months", "24 months"].map(o => <option key={o}>{o}</option>)}</select></label>
-        <label>Box<select name="n_sealed" defaultValue={item.inspection?.sealed || "Sealed"}>{["Sealed", "Opened, unused"].map(o => <option key={o}>{o}</option>)}</select></label>
-        <label className="lf-wide">What is in the box<input name="n_box" maxLength="200" placeholder="Phone, charger, cable" defaultValue={item.inspection?.box || ""} /></label>
-      </>}
-      {category === "phone" && condition === "Used" && <>
-        <b className="lf-wide">Inspection report (used phones)</b>
-        <label>Condition grade<select name="i_grade" required defaultValue={item.inspection?.grade || ""}><option value="">Select</option><option value="A">A - Like new</option><option value="B">B - Good</option><option value="C">C - Visible wear</option></select></label>
-        <label>Battery health %<input name="i_battery" type="number" min="1" max="100" defaultValue={item.inspection?.battery || ""} /></label>
-        <label>Screen<select name="i_screen" defaultValue={item.inspection?.screen || "Original, no damage"}>{["Original, no damage", "Light scratches", "Cracked", "Replaced"].map(o => <option key={o}>{o}</option>)}</select></label>
-        <label>IMEI checked<select name="i_imei" defaultValue={item.inspection?.imei || "no"}><option value="no">No</option><option value="yes">Yes</option></select></label>
-        <label className="lf-wide">Repairs done<input name="i_repairs" maxLength="300" placeholder="None" defaultValue={item.inspection?.repairs || ""} /></label>
-      </>}
-      <label>Price (ETB)<input name="price" type="number" min="1" defaultValue={item.price} required /></label>
-      <label className="lf-wide">Description<textarea name="description" rows="3" defaultValue={item.description} required /></label>
-      {error && <p className="lf-wide a-danger" role="alert">{error}</p>}
-      <button className="btn lf-wide">{item.id ? "Save changes" : "Publish listing"}</button>
+
+      <div className="nf-preview">
+        {image ? <img src={image} alt="" /> : <ImagePlus size={30} />}
+        <div><small>{draft.brand || "Brand"}{condition && " - " + condition}</small><b>{draft.name || "Model name"}</b>
+          <strong>{draft.price ? money(Number(draft.price)) : "ETB 0"}</strong></div>
+      </div>
+
+      <label className="nf-drop" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); read(e.dataTransfer.files[0]); }}>
+        <ImagePlus size={22} /><span>{image ? "Change photo" : "Drop a photo here or tap to upload"}</span>
+        <input type="file" name="photo" accept="image/*" onChange={e => read(e.target.files[0])} /></label>
+
+      <section><h3>Product</h3>
+        <div className="nf-seg">{[["phone", "Phone", Smartphone], ["accessory", "Accessory", Headphones]].map(([v, label, Icon]) =>
+          <button type="button" key={v} className={category === v ? "on" : ""} aria-pressed={category === v} onClick={() => setCategory(v)}><Icon size={20} /> {label}</button>)}</div>
+        <div className="nf-two">
+          {phone ? <Pick name="brand" label="Brand" options={brands} value={item.brand} />
+            : <label>Brand<input name="brand" defaultValue={item.category === "accessory" ? item.brand : ""} placeholder="Type the brand" maxLength="60" pattern=".*\S.*" required /></label>}
+          <label>Model name<input name="name" defaultValue={item.name} required /></label>
+        </div>
+        <Chips name="condition" label="Condition" options={["New", "Used"]} value={item.condition} />
+      </section>
+
+      {phone && <section><h3>Specifications</h3>
+        <Chips name="ram" label="RAM" options={rams} value={specs.RAM} optional />
+        <Chips name="storage" label="Storage" options={storages} value={specs.Storage} />
+        <label className="nf-switch"><span>Exchange allowed</span><input type="checkbox" name="exchange" defaultChecked={item.exchange !== "no"} /></label>
+      </section>}
+
+      {phone && condition === "New" && <section><h3>New phone details</h3>
+        <div className="nf-two">{pick("n_warranty", "Warranty", ["No warranty", "3 months", "6 months", "12 months", "24 months"], "12 months")}
+          {pick("n_sealed", "Box", ["Sealed", "Opened, unused"], "Sealed")}</div>
+        <label>What is in the box<input name="n_box" maxLength="200" placeholder="Phone, charger, cable" defaultValue={item.inspection?.box || ""} /></label>
+      </section>}
+
+      {phone && condition === "Used" && <section><h3>Inspection report</h3>
+        <div className="nf-two">
+          <label>Condition grade<select name="i_grade" required defaultValue={item.inspection?.grade || ""}><option value="">Select</option><option value="A">A - Like new</option><option value="B">B - Good</option><option value="C">C - Visible wear</option></select></label>
+          <label>Battery health %<input name="i_battery" type="number" min="1" max="100" defaultValue={item.inspection?.battery || ""} /></label>
+          {pick("i_screen", "Screen", ["Original, no damage", "Light scratches", "Cracked", "Replaced"], "Original, no damage")}
+          <label>IMEI checked<select name="i_imei" defaultValue={item.inspection?.imei || "no"}><option value="no">No</option><option value="yes">Yes</option></select></label>
+        </div>
+        <label>Repairs done<input name="i_repairs" maxLength="300" placeholder="None" defaultValue={item.inspection?.repairs || ""} /></label>
+      </section>}
+
+      <section><h3>Price and description</h3>
+        <label>Price (ETB)<input name="price" type="number" min="1" defaultValue={item.price} required /></label>
+        <label>Description<textarea name="description" rows="4" maxLength="2000" defaultValue={item.description} required /></label>
+      </section>
+
+      <div className="nf-foot">{error && <p className="a-danger" role="alert">{error}</p>}
+        <button className="btn" disabled={busy}>{busy ? "Saving..." : item.id ? "Save changes" : "Publish listing"}</button></div>
     </form>
   </div>;
 }
+
+
 
 export function ListingsPage() {
   const [item, setItem] = useState(null);
