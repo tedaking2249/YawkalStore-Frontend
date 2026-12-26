@@ -21,6 +21,7 @@ function Pick({ name, label, options, value, optional }) {
 function ListingForm({ item, done }) {
   const [category, setCategory] = useState(item.category || "phone");
   const [image, setImage] = useState(item.image || "");
+  const [condition, setCondition] = useState(item.condition || "");
   const [error, setError] = useState("");
   const specs = item.id ? specsOf(item) : {};
   const upload = async e => {
@@ -40,7 +41,7 @@ function ListingForm({ item, done }) {
     saveProduct(next).then(done).catch(err => setError(err.message));
   };
   return <div className="lf-overlay">
-    <form className="lf" onSubmit={submit}>
+    <form className="lf" onSubmit={submit} onChange={e => e.target.name === "condition" && setCondition(e.target.value)}>
       <div className="lf-head"><h2>{item.id ? "Edit listing" : "Add listing"}</h2>
         <button type="button" onClick={done} aria-label="Close"><X size={18} /></button></div>
       <label className="lf-photo lf-wide">
@@ -56,9 +57,16 @@ function ListingForm({ item, done }) {
         <Pick name="storage" label="Storage" options={storages} value={specs.Storage} />
       </>}
       <label>Exchange allowed<select name="exchange" defaultValue={item.exchange || "yes"}><option value="no">No</option><option value="yes">Yes</option></select></label>
-      {category === "phone" && <>
+      {category === "phone" && !condition && <p className="lf-wide">Choose New or Used to see the matching details.</p>}
+      {category === "phone" && condition === "New" && <>
+        <b className="lf-wide">New phone details</b>
+        <label>Warranty<select name="n_warranty" defaultValue={item.inspection?.warranty || "12 months"}>{["No warranty", "3 months", "6 months", "12 months", "24 months"].map(o => <option key={o}>{o}</option>)}</select></label>
+        <label>Box<select name="n_sealed" defaultValue={item.inspection?.sealed || "Sealed"}>{["Sealed", "Opened, unused"].map(o => <option key={o}>{o}</option>)}</select></label>
+        <label className="lf-wide">What is in the box<input name="n_box" maxLength="200" placeholder="Phone, charger, cable" defaultValue={item.inspection?.box || ""} /></label>
+      </>}
+      {category === "phone" && condition === "Used" && <>
         <b className="lf-wide">Inspection report (used phones)</b>
-        <label>Condition grade<select name="i_grade" defaultValue={item.inspection?.grade || ""}><option value="">No report</option><option value="A">A - Like new</option><option value="B">B - Good</option><option value="C">C - Visible wear</option></select></label>
+        <label>Condition grade<select name="i_grade" required defaultValue={item.inspection?.grade || ""}><option value="">Select</option><option value="A">A - Like new</option><option value="B">B - Good</option><option value="C">C - Visible wear</option></select></label>
         <label>Battery health %<input name="i_battery" type="number" min="1" max="100" defaultValue={item.inspection?.battery || ""} /></label>
         <label>Screen<select name="i_screen" defaultValue={item.inspection?.screen || "Original, no damage"}>{["Original, no damage", "Light scratches", "Cracked", "Replaced"].map(o => <option key={o}>{o}</option>)}</select></label>
         <label>IMEI checked<select name="i_imei" defaultValue={item.inspection?.imei || "no"}><option value="no">No</option><option value="yes">Yes</option></select></label>
