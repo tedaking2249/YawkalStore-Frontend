@@ -1,3 +1,5 @@
+import { RepairsAdmin } from "./Repairs";
+import { Wrench } from "lucide-react";
 import DashboardPage from "./DashboardPage";
 import { UsersPage } from "./Users";
 import { Analytics } from "./Analytics";
@@ -124,7 +126,7 @@ import { Repeat } from "lucide-react";
 
 export default function AdminApp({ user, logout }) {
   const menu = [["/admin", "Dashboard", LayoutDashboard], ["/admin/listings", "Listings", Package],
-    ["/admin/deals", "Deals", Gift], ["/admin/prizes", "Prizes", Gift], ["/admin/exchanges", "Exchanges", Repeat], ["/chats", "Messages", MessageCircle], ["/admin/users", "Users", Users], ["/admin/analytics", "Analytics", BarChart3]];
+    ["/admin/deals", "Deals", Gift], ["/admin/prizes", "Prizes", Gift], ["/admin/exchanges", "Exchanges", Repeat], ["/admin/repairs", "Repairs", Wrench], ["/chats", "Messages", MessageCircle], ["/admin/users", "Users", Users], ["/admin/analytics", "Analytics", BarChart3]];
   const { pathname } = useLocation();
   const title = menu.find(m => m[0] === pathname)?.[1] || "Messages";
   return <div className="a-shell">
@@ -145,6 +147,7 @@ export default function AdminApp({ user, logout }) {
         <Route path="/admin/prizes" element={<PrizesAdmin />} />
         <Route path="/admin/deals" element={<DealsAdmin />} />
         <Route path="/admin/exchanges" element={<ExchangeAdmin />} />
+        <Route path="/admin/repairs" element={<RepairsAdmin />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </div>

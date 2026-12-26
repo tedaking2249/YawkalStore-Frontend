@@ -1,3 +1,4 @@
+import "./validate";
 import { loadDeals } from "./dataApi";
 import { loadProducts } from "./productsApi";
 import { createRoot } from "react-dom/client";

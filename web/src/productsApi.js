@@ -20,6 +20,9 @@ export async function loadProducts() {
 }
 export async function saveProduct(p) {
   const row = shape(await call(p.id ? "/" + p.id : "", p.id ? "PUT" : "POST", p));
+  if (p.category === "phone" && "i_grade" in p)
+    row.inspection = (await call("/" + row.id + "/inspection", "PUT",
+      { grade: p.i_grade, battery: p.i_battery, screen: p.i_screen, repairs: p.i_repairs, imei: p.i_imei })).inspection;
   const at = products.findIndex(x => x.id === row.id);
   if (at < 0) products.push(row); else products[at] = row;
 }

@@ -1,3 +1,4 @@
+import { RepairPromo } from "./Repairs";
 import HomeSlider from "./HomeSlider";
 import { useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -10,6 +11,7 @@ import { DealsHome } from "./Deals";
 export function Home(props) {
   return <>
     <HomeSlider />
+    <RepairPromo />
     <DealsHome {...props} />
     <h2>Recently added</h2><Grid items={filterProducts(products, {}).slice(0, 4)} {...props} />
     <h2>Discounted</h2><Grid items={products.filter(p => p.was)} {...props} />

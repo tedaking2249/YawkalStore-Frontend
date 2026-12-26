@@ -74,3 +74,11 @@ export async function loadDeals() {
   catch (e) { console.error("Deals:", e.message); }
 }
 export const saveDeals = deals => call("content/deals", "PUT", { deals }).catch(report);
+
+export function useRepairs() {
+  const [list, reload] = useRemote("repairs", r => r);
+  const send = async (...args) => {
+    try { await call(...args); await reload(); return true; } catch (e) { report(e); return false; }
+  };
+  return { list, book: body => send("repairs", "POST", body), update: (id, body) => send("repairs/" + id, "PATCH", body) };
+}

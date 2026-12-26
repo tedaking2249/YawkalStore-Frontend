@@ -1,0 +1,13 @@
+.q-page{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.q-card{display:grid;gap:8px;align-content:start;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+.q-card header{display:flex;justify-content:space-between;gap:8px}
+.q-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start}
+.q-form{grid-template-columns:1fr 1fr;max-width:640px}.q-wide{grid-column:1/-1}
+.q-card textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px}
+.q-reply{display:grid;gap:8px}
+.q-tag{font:700 12px system-ui;padding:4px 10px;border-radius:99px;background:#e0e7ff;white-space:nowrap;color:#3730a3}
+.q-tag.Requested{background:#fef3c7;color:#92400e}.q-tag.Ready,.q-tag.Done{background:#dcfce7;color:#166534}.q-tag.Rejected,.q-tag.Cancelled{background:#fee2e2;color:#b91c1c}
+.q-promo{display:flex;gap:14px;align-items:center;margin-top:16px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.q-promo div{display:grid}
+.q-report{margin:16px 0}.q-report h3{display:flex;gap:8px;align-items:center}
+.q-report dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.q-report dt{font-size:12px;color:var(--mute)}.q-report dd{margin:0;font-weight:600}
+@media(max-width:760px){.q-form{grid-template-columns:minmax(0,1fr)}.bottom a[href="/repairs"]{display:none}}

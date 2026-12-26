@@ -1,3 +1,5 @@
+import { Repairs } from "./Repairs";
+import { Wrench } from "lucide-react";
 import { loadFavorites, saveFavorite } from "./dataApi";
 import { Trophy } from "lucide-react";
 import { LangButton } from "./i18n";
@@ -18,7 +20,7 @@ import { ContactPage, ContactIcons } from "./Contact";
 
 import { Winners } from "./Prizes";
 import { MyExchanges } from "./Exchange";
-const links = [["/", "Home", HomeIcon], ["/phones", "Phones", Smartphone], ["/winners", "Winners", Trophy], ["/accessories", "Accessories", Headphones]];
+const links = [["/", "Home", HomeIcon], ["/phones", "Phones", Smartphone], ["/winners", "Winners", Trophy], ["/accessories", "Accessories", Headphones], ["/repairs", "Repairs", Wrench]];
 
 export default function App() {
   const [favs, setFavs] = useState(() => {
@@ -91,6 +93,7 @@ export default function App() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/winners" element={<Winners />} />
         <Route path="/exchange" element={guard(<MyExchanges user={user} />)} />
+        <Route path="/repairs" element={<Protected user={user} roles={["customer"]}><Repairs /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </main>

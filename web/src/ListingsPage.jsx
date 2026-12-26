@@ -56,6 +56,14 @@ function ListingForm({ item, done }) {
         <Pick name="storage" label="Storage" options={storages} value={specs.Storage} />
       </>}
       <label>Exchange allowed<select name="exchange" defaultValue={item.exchange || "yes"}><option value="no">No</option><option value="yes">Yes</option></select></label>
+      {category === "phone" && <>
+        <b className="lf-wide">Inspection report (used phones)</b>
+        <label>Condition grade<select name="i_grade" defaultValue={item.inspection?.grade || ""}><option value="">No report</option><option value="A">A - Like new</option><option value="B">B - Good</option><option value="C">C - Visible wear</option></select></label>
+        <label>Battery health %<input name="i_battery" type="number" min="1" max="100" defaultValue={item.inspection?.battery || ""} /></label>
+        <label>Screen<select name="i_screen" defaultValue={item.inspection?.screen || "Original, no damage"}>{["Original, no damage", "Light scratches", "Cracked", "Replaced"].map(o => <option key={o}>{o}</option>)}</select></label>
+        <label>IMEI checked<select name="i_imei" defaultValue={item.inspection?.imei || "no"}><option value="no">No</option><option value="yes">Yes</option></select></label>
+        <label className="lf-wide">Repairs done<input name="i_repairs" maxLength="300" placeholder="None" defaultValue={item.inspection?.repairs || ""} /></label>
+      </>}
       <label>Price (ETB)<input name="price" type="number" min="1" defaultValue={item.price} required /></label>
       <label className="lf-wide">Description<textarea name="description" rows="3" defaultValue={item.description} required /></label>
       {error && <p className="lf-wide a-danger" role="alert">{error}</p>}

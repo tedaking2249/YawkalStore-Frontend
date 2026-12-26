@@ -1,3 +1,4 @@
+import Report from "./Report";
 import { useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { Heart, Share2, Check, ArrowLeft, X, ZoomIn, MessagesSquare, MessageCircle, Phone, Repeat,
@@ -139,6 +140,7 @@ function Product({ p, favs, toggle }) {
         <Ask p={p} />
       </div>
     </div>
+    <Report p={p} />
     <Compare p={p} />
     <h2 className="pd-more">Similar</h2>
     <Grid items={similarTo(p, products)} favs={favs} toggle={toggle} />
