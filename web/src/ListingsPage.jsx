@@ -36,7 +36,7 @@ function ListingForm({ item, done }) {
     delete d.photo;
     d.price = Number(d.price);
     d.image = image;
-    if (category !== "phone") { d.ram = ""; d.storage = ""; }
+    if (category !== "phone") { d.ram = ""; d.storage = ""; d.exchange = "no"; }
     const next = { ...item, ...d, was: d.price < item.was ? item.was : 0 };
     saveProduct(next).then(done).catch(err => setError(err.message));
   };
@@ -49,14 +49,16 @@ function ListingForm({ item, done }) {
         <input type="file" name="photo" accept="image/*" onChange={upload} /></label>
       <label>Category<select name="category" value={category} onChange={e => setCategory(e.target.value)}>
         <option value="phone">Phone</option><option value="accessory">Accessory</option></select></label>
-      <Pick name="brand" label="Brand" options={brands} value={item.brand} />
+      {category === "phone"
+        ? <Pick name="brand" label="Brand" options={brands} value={item.brand} />
+        : <label>Brand<input name="brand" defaultValue={item.category === "accessory" ? item.brand : ""} placeholder="Type the brand" maxLength="60" pattern=".*\S.*" required /></label>}
       <label>Model name<input name="name" defaultValue={item.name} required /></label>
       <Pick name="condition" label="Condition" options={["New", "Used"]} value={item.condition} />
       {category === "phone" && <>
         <Pick name="ram" label="RAM" options={rams} value={specs.RAM} optional />
         <Pick name="storage" label="Storage" options={storages} value={specs.Storage} />
       </>}
-      <label>Exchange allowed<select name="exchange" defaultValue={item.exchange || "yes"}><option value="no">No</option><option value="yes">Yes</option></select></label>
+      {category === "phone" && <label>Exchange allowed<select name="exchange" defaultValue={item.exchange || "yes"}><option value="no">No</option><option value="yes">Yes</option></select></label>}
       {category === "phone" && !condition && <p className="lf-wide">Choose New or Used to see the matching details.</p>}
       {category === "phone" && condition === "New" && <>
         <b className="lf-wide">New phone details</b>
