@@ -47,3 +47,9 @@
  .a-shell .ex-offer,.a-shell .ex-card small{overflow-wrap:anywhere}
  .a-shell .a-side{scrollbar-width:none}
 }
+/* quick sold toggle */
+.a-shell .a-item>button.sold-btn{width:auto;min-width:92px;padding:8px 12px;border-radius:99px;border:1px solid #16a34a;background:#f0fdf4;color:#15803d;font-weight:600;white-space:nowrap;cursor:pointer}
+.a-shell .a-item>button.sold-btn.on{border-color:#dc2626;background:#dc2626;color:#fff}
+@media(max-width:760px){
+ .a-shell .a-item:has(>button.a-danger):has(>.sold-btn){grid-template-columns:48px minmax(0,1fr) auto 44px 44px}
+}

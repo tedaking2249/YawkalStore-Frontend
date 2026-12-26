@@ -1,4 +1,4 @@
-import { saveProduct, deleteProduct } from "./productsApi";
+import { saveProduct, deleteProduct, setSold } from "./productsApi";
 import { useState } from "react";
 import { Plus, Pencil, Trash2, X, ImagePlus, Smartphone, Headphones } from "lucide-react";
 import { products } from "../../core/data";
@@ -136,6 +136,11 @@ export function ListingsPage() {
   const [item, setItem] = useState(null);
   const [q, setQ] = useState("");
   const [, setVersion] = useState(0);
+  const toggleSold = async p => {
+    if (!window.confirm(p.sold ? `Mark ${p.name} as available?` : `Mark ${p.name} as sold out?`)) return;
+    try { await setSold(p, !p.sold); } catch (err) { return window.alert(err.message); }
+    setVersion(v => v + 1);
+  };
   const remove = async p => {
     if (products.length === 1 || !window.confirm(`Delete ${p.name}?`)) return;
     try { await deleteProduct(p); } catch (err) { return window.alert(err.message); }
@@ -152,6 +157,7 @@ export function ListingsPage() {
           : <span className="a-swatch" style={{ background: `linear-gradient(150deg, ${p.colors.join(",")})` }} />}
         <div><b>{p.brand} {p.name}</b><small>{[p.sold && "SOLD OUT", p.condition, specsOf(p).RAM, specsOf(p).Storage].filter(Boolean).join(" - ")}</small></div>
         <b>{money(p.price)}</b>
+        <button className={"sold-btn" + (p.sold ? " on" : "")} aria-pressed={!!p.sold} onClick={() => toggleSold(p)}>{p.sold ? "Sold out" : "Available"}</button>
         <button aria-label="Edit" onClick={() => setItem(p)}><Pencil size={16} /></button>
         <button aria-label="Delete" className="a-danger" onClick={() => remove(p)}><Trash2 size={16} /></button>
       </div>)}

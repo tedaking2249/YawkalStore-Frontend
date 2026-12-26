@@ -36,3 +36,6 @@ export async function deleteProduct(p) {
   await call("/" + p.id, "DELETE");
   products.splice(products.indexOf(p), 1);
 }
+export async function setSold(p, sold) {
+  p.sold = (await call("/" + p.id + "/sold", "PUT", { sold })).sold;
+}
