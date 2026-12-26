@@ -88,6 +88,19 @@ function ListingForm({ item, done }) {
         <label className="nf-switch"><span>Exchange allowed</span><input type="checkbox" name="exchange" defaultChecked={item.exchange !== "no"} /></label>
       </section>}
 
+      {phone && <section><h3>Full specifications (choose or type)</h3>
+        <div className="nf-two">{[
+          ["d_display", "Screen size and type", "Display", ["6.1\" OLED", "6.5\" LCD", "6.5\" AMOLED", "6.7\" AMOLED", "6.8\" AMOLED"]],
+          ["d_processor", "Processor", "Processor", ["Snapdragon 8 Gen 3", "Snapdragon 685", "Apple A15 Bionic", "Apple A17 Pro", "MediaTek Helio G99", "Exynos 1380", "Unisoc T606"]],
+          ["d_rear", "Rear camera", "Rear camera", ["13 MP", "50 MP", "64 MP", "108 MP", "200 MP", "12 MP + 12 MP"]],
+          ["d_front", "Front camera", "Front camera", ["5 MP", "8 MP", "12 MP", "16 MP", "32 MP", "50 MP"]],
+          ["d_battery", "Battery capacity", "Battery", ["3000 mAh", "4000 mAh", "4500 mAh", "5000 mAh", "6000 mAh"]],
+          ["d_os", "Operating system", "Operating system", ["Android 13", "Android 14", "Android 15", "iOS 17", "iOS 18"]]
+        ].map(([name, label, key, options]) => <label key={name}>{label}
+          <input name={name} list={name} maxLength="60" required={name !== "d_os"} defaultValue={specs[key] || ""} />
+          <datalist id={name}>{options.map(o => <option key={o} value={o} />)}</datalist></label>)}</div>
+      </section>}
+
       {phone && condition === "New" && <section><h3>New phone details</h3>
         <div className="nf-two">{pick("n_warranty", "Warranty", ["No warranty", "3 months", "6 months", "12 months", "24 months"], "12 months")}
           {pick("n_sealed", "Box", ["Sealed", "Opened, unused"], "Sealed")}</div>

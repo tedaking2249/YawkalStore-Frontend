@@ -27,6 +27,7 @@ export async function saveProduct(p) {
   if (p.category === "phone" && "d_display" in p)
     row.details = (await call("/" + row.id + "/details", "PUT", { display: p.d_display, processor: p.d_processor,
       rear: p.d_rear, front: p.d_front, battery: p.d_battery, os: p.d_os })).details;
+    if (!p.id) await call("/" + row.id + "/announce", "POST").catch(e => console.error("Telegram:", e.message));
   const at = products.findIndex(x => x.id === row.id);
   if (at < 0) products.push(row); else products[at] = row;
 }
