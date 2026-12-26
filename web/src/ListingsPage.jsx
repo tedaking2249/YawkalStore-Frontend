@@ -63,15 +63,13 @@ function ListingForm({ item, done }) {
       <div className="nf-head"><h2>{item.id ? "Edit listing" : "Add listing"}</h2>
         <button type="button" onClick={done} aria-label="Close"><X size={18} /></button></div>
 
-      <div className="nf-preview">
-        {image ? <img src={image} alt="" /> : <ImagePlus size={30} />}
+      <label className="nf-preview" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); read(e.dataTransfer.files[0]); }}>
+        {image ? <img src={image} alt="Selected photo" /> : <ImagePlus size={30} />}
         <div><small>{draft.brand || "Brand"}{condition && " - " + condition}</small><b>{draft.name || "Model name"}</b>
-          <strong>{draft.price ? money(Number(draft.price)) : "ETB 0"}</strong></div>
-      </div>
-
-      <label className="nf-drop" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); read(e.dataTransfer.files[0]); }}>
-        <ImagePlus size={22} /><span>{image ? "Change photo" : "Drop a photo here or tap to upload"}</span>
-        <input type="file" name="photo" accept="image/*" onChange={e => read(e.target.files[0])} /></label>
+          <strong>{draft.price ? money(Number(draft.price)) : "ETB 0"}</strong>
+          <em>{image ? "Tap to change photo" : "Tap to add photo"}</em></div>
+        <input type="file" name="photo" accept="image/*" onChange={e => read(e.target.files[0])} />
+      </label>
 
       <section><h3>Product</h3>
         <div className="nf-seg">{[["phone", "Phone", Smartphone], ["accessory", "Accessory", Headphones]].map(([v, label, Icon]) =>

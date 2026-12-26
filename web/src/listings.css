@@ -38,3 +38,10 @@ img.a-swatch{object-fit:cover}
 .nf-switch input{width:22px;height:22px;accent-color:var(--p)}
 .nf-foot{position:sticky;bottom:0;background:var(--card);padding:10px 0 calc(14px + env(safe-area-inset-bottom))}
 .nf-foot .btn{width:100%;justify-content:center}
+
+/* photo card */
+.nf .nf-preview{cursor:pointer}
+.nf-preview input{position:absolute;opacity:0;width:1px;height:1px}
+.nf-preview em{font-size:13px;font-style:normal;text-decoration:underline}
+.nf-preview:hover{filter:brightness(1.1)}
+.nf-preview:focus-within{outline:3px solid var(--p);outline-offset:2px}
