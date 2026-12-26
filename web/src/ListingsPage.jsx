@@ -49,6 +49,7 @@ function ListingForm({ item, done }) {
     delete d.photo;
     d.price = Number(d.price);
     d.image = image;
+    d.sold = !!d.sold;
     d.category = category;
     d.exchange = phone && d.exchange ? "yes" : "no";
     if (!phone) { d.ram = ""; d.storage = ""; }
@@ -118,6 +119,7 @@ function ListingForm({ item, done }) {
       </section>}
 
       <section><h3>Price and description</h3>
+        <label className="nf-switch"><span>Sold out</span><input type="checkbox" name="sold" defaultChecked={!!item.sold} /></label>
         <label>Price (ETB)<input name="price" type="number" min="1" defaultValue={item.price} required /></label>
         <label>Description<textarea name="description" rows="4" maxLength="2000" defaultValue={item.description} required /></label>
       </section>
@@ -148,7 +150,7 @@ export function ListingsPage() {
       <div className="a-item" key={p.id}>
         {p.image ? <img className="a-swatch" src={p.image} alt="" />
           : <span className="a-swatch" style={{ background: `linear-gradient(150deg, ${p.colors.join(",")})` }} />}
-        <div><b>{p.brand} {p.name}</b><small>{[p.condition, specsOf(p).RAM, specsOf(p).Storage].filter(Boolean).join(" - ")}</small></div>
+        <div><b>{p.brand} {p.name}</b><small>{[p.sold && "SOLD OUT", p.condition, specsOf(p).RAM, specsOf(p).Storage].filter(Boolean).join(" - ")}</small></div>
         <b>{money(p.price)}</b>
         <button aria-label="Edit" onClick={() => setItem(p)}><Pencil size={16} /></button>
         <button aria-label="Delete" className="a-danger" onClick={() => remove(p)}><Trash2 size={16} /></button>

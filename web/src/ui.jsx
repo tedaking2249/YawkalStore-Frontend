@@ -14,7 +14,7 @@ function Art({ p }) {
 }
 
 export function Frame({ p, big }) {
-  return <div className={`stage ${big ? "big" : "click"}`}><Art p={p} /></div>;
+  return <div className={`stage ${big ? "big" : "click"}${p.sold ? " sold" : ""}`}><Art p={p} />{p.sold && <b className="sold-tag">Sold out</b>}</div>;
 }
 
 export function Grid({ items, favs, toggle }) {

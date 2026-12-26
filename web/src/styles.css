@@ -139,3 +139,10 @@ body:has(.chat){overflow:hidden}
 
 .lang-btn{border-radius:99px;padding:8px 14px;font-weight:600;white-space:nowrap}
 :lang(am) body{font-family:system-ui,"Noto Sans Ethiopic","Ebrima","Nyala",sans-serif}
+
+
+/* sold out */
+.stage{position:relative}
+.stage.sold>:not(.sold-tag){filter:grayscale(1);opacity:.45}
+.sold-tag{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);z-index:2;padding:6px 16px;border-radius:8px;background:#dc2626;color:#fff;white-space:nowrap}
+.sold-note{color:#dc2626;font-size:18px}

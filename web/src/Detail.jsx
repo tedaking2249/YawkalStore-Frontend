@@ -95,13 +95,14 @@ function Product({ p, favs, toggle }) {
         <h1>{p.name}</h1>
         <div className="pd-price">
           <strong>{money(price)}</strong>
+          {p.sold && <b className="sold-note">Sold out</b>}
           {old > price && <><s>{money(old)}</s><span className="pd-save"><Tag size={14} /> <span>You save</span> <b>{money(old - price)}</b></span></>}
         </div>
         {deal && <p className="pd-deal"><span>Offer ends on</span> <b>{deal.end}</b></p>}
         <div className="pd-actions">
           <button className={"pd-wide" + (saved ? " on" : "")} aria-pressed={saved} onClick={() => toggle(p.id)}><Heart size={18} /> <span>{saved ? "Saved" : "Save"}</span></button>
           <button className="pd-wide" onClick={share}><Share2 size={18} /> <span>{shared ? "Link copied" : "Share"}</span></button>
-          {p.category === "phone" && p.exchange !== "no" && <Link to={"/exchange?product=" + p.id}><Repeat size={18} /> <span>Request exchange</span></Link>}
+          {p.category === "phone" && p.exchange !== "no" && !p.sold && <Link to={"/exchange?product=" + p.id}><Repeat size={18} /> <span>Request exchange</span></Link>}
         </div>
         <div className="pd-tabs">{[["specs", "Specs"], ["compare", "Compare"]].map(([key, label]) =>
           <button key={key} className={tab === key ? "on" : ""} aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}</div>
