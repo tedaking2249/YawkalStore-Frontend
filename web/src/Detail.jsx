@@ -11,14 +11,10 @@ import { contact } from "../../core/contact";
 import { Grid, Frame } from "./ui";
 import { dealFor, dealPrice } from "./Deals";
 import { ContactIcons } from "./Contact";
-import { t as tr } from "./i18n";
 import "./detail.css";
 
 const icons = { Processor: Cpu, "Rear camera": Camera, "Front camera": Camera, Display: MonitorSmartphone, RAM: Cpu, Storage: HardDrive, Camera, Battery: BatteryFull,
   Capacity: BatteryFull, Power: Zap, Port: Plug, Connection: Bluetooth };
-const questions = ["Is it still available?", "What is the last price?", "Where is your store?", "Do you deliver?"];
-const extraQuestion = p => p.category === "phone" && p.exchange !== "no" ? ["Can I exchange my old phone?"] : [];
-
 function Stage({ p, children }) {
   const [zoom, setZoom] = useState(false);
   useEffect(() => {
@@ -44,29 +40,6 @@ function Stage({ p, children }) {
       <button autoFocus aria-label="Close"><X size={22} /></button>
     </div>}
   </div>;
-}
-
-function Ask({ p }) {
-  const [picked, setPicked] = useState([questions[0]]);
-  const go = useNavigate();
-  const all = [...questions, ...extraQuestion(p)];
-  const message = [tr("Hello, I am interested in this product:") + " " + p.name, ...all.filter(q => picked.includes(q)).map(q => tr(q))].join("\n");
-  const flip = q => setPicked(list => list.includes(q) ? list.filter(x => x !== q) : [...list, q]);
-  return <section className="pd-ask">
-    <h2>Ask the store</h2>
-    <p>Tap your questions. We write the message for you.</p>
-    <div className="pd-chips">{all.map(q =>
-      <button key={q} className={picked.includes(q) ? "on" : ""} aria-pressed={picked.includes(q)} onClick={() => flip(q)}>
-        {picked.includes(q) && <Check size={14} />}<span>{q}</span></button>)}</div>
-    <div className="pd-bubble" aria-live="polite">{message}</div>
-    <div className="pd-send">
-      <button className="pd-primary" onClick={() => go("/chat?about=" + encodeURIComponent(p.name) + "&ask=" + encodeURIComponent(message))}>
-        <MessagesSquare size={18} /> <span>Send in chat</span></button>
-      <a className="pd-whatsapp" href={contact.whatsapp + "?text=" + encodeURIComponent(message)} target="_blank" rel="noreferrer">
-        <MessageCircle size={18} /> <span>Send on WhatsApp</span></a>
-    </div>
-    <ContactIcons />
-  </section>;
 }
 
 function Compare({ p }) {
@@ -130,14 +103,17 @@ function Product({ p, favs, toggle }) {
           <button className="pd-wide" onClick={share}><Share2 size={18} /> <span>{shared ? "Link copied" : "Share"}</span></button>
           {p.category === "phone" && p.exchange !== "no" && <Link to={"/exchange?product=" + p.id}><Repeat size={18} /> <span>Request exchange</span></Link>}
         </div>
-        <div className="pd-tabs">{[["specs", "Specs"], ["ask", "Ask"], ["compare", "Compare"]].map(([key, label]) =>
+        <div className="pd-tabs">{[["specs", "Specs"], ["compare", "Compare"]].map(([key, label]) =>
           <button key={key} className={tab === key ? "on" : ""} aria-pressed={tab === key} onClick={() => setTab(key)}>{label}</button>)}</div>
         {p.description && <p className="pd-desc">{p.description}</p>}
         {specs.length > 0 && <dl className="pd-specs">{specs.map(([k, v]) => {
           const Icon = icons[k] || Tag;
           return <div key={k}><Icon size={20} /><dt>{k}</dt><dd>{v}</dd></div>;
         })}</dl>}
-        <Ask p={p} />
+        <div className="pd-contact">
+          <Link className="pd-chat" to={"/chat?about=" + encodeURIComponent(p.name)}><MessagesSquare size={18} /> <span>Chat with store</span></Link>
+          <ContactIcons />
+        </div>
       </div>
     </div>
     <Report p={p} />
@@ -156,6 +132,6 @@ export function Detail(props) {
   const { id } = useParams();
   const p = products.find(x => x.id === id);
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
-  // key: chosen questions and comparison reset on each product
+  // key: tab and comparison reset on each product
   return p ? <Product key={p.id} p={p} {...props} /> : <p className="empty">Listing not found.</p>;
 }

@@ -63,7 +63,7 @@ function CustomerChat({ user }) {
   const [active, setActive] = useState(admin ? params.get("user") : user.email);
   const about = !admin && products.find(p => p.name === params.get("about"));
   const [product, setProduct] = useState(about || null);
-  const [text, setText] = useState(about ? params.get("ask") || `Hello, is the ${about.name} still available?` : "");
+  const [text, setText] = useState(about ? `Hello, is the ${about.name} still available?` : "");
   const [query, setQuery] = useState("");
   const [emoji, setEmoji] = useState(false);
   const [error, setError] = useState("");
