@@ -18,3 +18,5 @@
  .a-shell .a-side{justify-content:flex-start;overflow-x:auto}
  .a-shell .a-side a,.a-shell .a-side button{flex:1 0 64px}
 }
+/* card title rows are header elements: keep them from sticking like the top bar */
+.ex-card header,.pz-manage header,.pa-card header{position:static;z-index:auto;padding:0;background:none;border:0;backdrop-filter:none}
