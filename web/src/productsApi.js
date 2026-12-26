@@ -24,6 +24,9 @@ export async function saveProduct(p) {
     row.inspection = (await call("/" + row.id + "/inspection", "PUT", "n_warranty" in p
       ? { grade: "New", warranty: p.n_warranty, sealed: p.n_sealed, box: p.n_box }
       : { grade: p.i_grade, battery: p.i_battery, screen: p.i_screen, repairs: p.i_repairs, imei: p.i_imei })).inspection;
+  if (p.category === "phone" && "d_display" in p)
+    row.details = (await call("/" + row.id + "/details", "PUT", { display: p.d_display, processor: p.d_processor,
+      rear: p.d_rear, front: p.d_front, battery: p.d_battery, os: p.d_os })).details;
   const at = products.findIndex(x => x.id === row.id);
   if (at < 0) products.push(row); else products[at] = row;
 }

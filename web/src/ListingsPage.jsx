@@ -59,6 +59,21 @@ function ListingForm({ item, done }) {
         <Pick name="storage" label="Storage" options={storages} value={specs.Storage} />
       </>}
       {category === "phone" && <label>Exchange allowed<select name="exchange" defaultValue={item.exchange || "yes"}><option value="no">No</option><option value="yes">Yes</option></select></label>}
+      {category === "phone" && <>
+        <b className="lf-wide">Specifications (choose or type)</b>
+        <label>Screen size and type<input name="d_display" list="d_display" maxLength="60" required defaultValue={specs["Display"] || ""} /></label>
+        <datalist id="d_display">{["6.1\" OLED","6.5\" LCD","6.5\" AMOLED","6.7\" AMOLED","6.8\" AMOLED"].map(o => <option key={o} value={o} />)}</datalist>
+        <label>Processor<input name="d_processor" list="d_processor" maxLength="60" required defaultValue={specs["Processor"] || ""} /></label>
+        <datalist id="d_processor">{["Snapdragon 8 Gen 3","Snapdragon 685","Apple A15 Bionic","Apple A17 Pro","MediaTek Helio G99","Exynos 1380","Unisoc T606"].map(o => <option key={o} value={o} />)}</datalist>
+        <label>Rear camera<input name="d_rear" list="d_rear" maxLength="60" required defaultValue={specs["Rear camera"] || ""} /></label>
+        <datalist id="d_rear">{["13 MP","50 MP","64 MP","108 MP","200 MP","12 MP + 12 MP"].map(o => <option key={o} value={o} />)}</datalist>
+        <label>Front camera<input name="d_front" list="d_front" maxLength="60" required defaultValue={specs["Front camera"] || ""} /></label>
+        <datalist id="d_front">{["5 MP","8 MP","12 MP","16 MP","32 MP","50 MP"].map(o => <option key={o} value={o} />)}</datalist>
+        <label>Battery capacity<input name="d_battery" list="d_battery" maxLength="60" required defaultValue={specs["Battery"] || ""} /></label>
+        <datalist id="d_battery">{["3000 mAh","4000 mAh","4500 mAh","5000 mAh","6000 mAh"].map(o => <option key={o} value={o} />)}</datalist>
+        <label>Operating system<input name="d_os" list="d_os" maxLength="60" defaultValue={specs["Operating system"] || ""} /></label>
+        <datalist id="d_os">{["Android 13","Android 14","Android 15","iOS 17","iOS 18"].map(o => <option key={o} value={o} />)}</datalist>
+      </>}
       {category === "phone" && !condition && <p className="lf-wide">Choose New or Used to see the matching details.</p>}
       {category === "phone" && condition === "New" && <>
         <b className="lf-wide">New phone details</b>

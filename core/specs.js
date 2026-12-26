@@ -10,4 +10,8 @@ export const specs = {
   "8": { Type: "Wall charger", Power: "20 W", Port: "USB-C" },
   "9": { Type: "Power bank", Capacity: "20000 mAh" }
 };
-export const specsOf = p => ({ ...specs[p.id], ...(p.ram && { RAM: p.ram }), ...(p.storage && { Storage: p.storage }) });
+export const specsOf = p => {
+  const all = { ...specs[p.id], ...p.details, ...(p.ram && { RAM: p.ram }), ...(p.storage && { Storage: p.storage }) };
+  if (p.details?.["Rear camera"]) delete all.Camera;
+  return all;
+};

@@ -14,7 +14,7 @@ import { ContactIcons } from "./Contact";
 import { t as tr } from "./i18n";
 import "./detail.css";
 
-const icons = { Display: MonitorSmartphone, RAM: Cpu, Storage: HardDrive, Camera, Battery: BatteryFull,
+const icons = { Processor: Cpu, "Rear camera": Camera, "Front camera": Camera, Display: MonitorSmartphone, RAM: Cpu, Storage: HardDrive, Camera, Battery: BatteryFull,
   Capacity: BatteryFull, Power: Zap, Port: Plug, Connection: Bluetooth };
 const questions = ["Is it still available?", "What is the last price?", "Where is your store?", "Do you deliver?"];
 const extraQuestion = p => p.category === "phone" && p.exchange !== "no" ? ["Can I exchange my old phone?"] : [];
