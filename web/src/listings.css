@@ -45,3 +45,11 @@ img.a-swatch{object-fit:cover}
 .nf-preview em{font-size:13px;font-style:normal;text-decoration:underline}
 .nf-preview:hover{filter:brightness(1.1)}
 .nf-preview:focus-within{outline:3px solid var(--p);outline-offset:2px}
+/* steady listing form */
+.nf-hint{font-size:13px;text-decoration:underline}
+.nf-preview small{color:#c7d2fe}
+.nf .nf-preview,.nf .nf-chips label{position:relative}
+.nf .nf-preview input,.nf .nf-chips input{position:absolute;top:0;left:0;width:1px!important;height:1px!important;min-width:0;padding:0;margin:0;border:0;opacity:0}
+.lf-overlay{overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+.lf.nf{max-height:100%;margin:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}
+html:has(.lf-overlay),body:has(.lf-overlay){overflow:hidden;overscroll-behavior:none}

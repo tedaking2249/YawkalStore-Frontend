@@ -68,7 +68,7 @@ function ListingForm({ item, done }) {
         {image ? <img src={image} alt="Selected photo" /> : <ImagePlus size={30} />}
         <div><small>{draft.brand || "Brand"}{condition && " - " + condition}</small><b>{draft.name || "Model name"}</b>
           <strong>{draft.price ? money(Number(draft.price)) : "ETB 0"}</strong>
-          <em>{image ? "Tap to change photo" : "Tap to add photo"}</em></div>
+          <span className="nf-hint">{image ? "Tap to change photo" : "Tap to add photo"}</span></div>
         <input type="file" name="photo" accept="image/*" onChange={e => read(e.target.files[0])} />
       </label>
 
