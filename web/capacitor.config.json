@@ -1,5 +1,5 @@
 {
   "appId": "com.yawkal.mobile",
   "appName": "Yawkal Mobile",
-  "webDir": "dist"
+  "webDir": "dist", "plugins": { "SystemBars": { "style": "LIGHT" } }
 }

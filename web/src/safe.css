@@ -1,0 +1,11 @@
+/* Keeps the app below the phone's status bar. The value is 0 in a normal browser, so the website looks the same. */
+:root{--top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
+body{padding-top:var(--top)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--top);background:#fff;z-index:14}
+body header.n-bar{top:var(--top)}
+body .c-side-head,body .c-head{padding-top:calc(10px + var(--top))}
+body .pd-float{top:14px}
+body .lf-overlay.lf-overlay{padding-top:calc(16px + var(--top))}
+/* "clip" lets the top bar stay in place while scrolling ("hidden" breaks that) */
+html,body{overflow-x:clip!important}
+.a-shell .a-main .chat:not(.opened) .c-side-head{padding-top:10px}
