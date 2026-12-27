@@ -76,7 +76,7 @@ function Product({ p, favs, toggle }) {
   // A visitor who opened a shared link has no page to go back to.
   const back = () => window.history.state?.idx > 0 ? go(-1) : go(p.category === "phone" ? "/phones" : "/accessories");
   const share = async () => {
-    const data = { title: p.name, text: p.name + " - " + money(price), url: window.location.href };
+    const data = { title: p.name, text: p.name + " - " + money(price), url: "https://yawkal-mobile.vercel.app" + window.location.pathname };
     try {
       if (navigator.share) return await navigator.share(data);
       await navigator.clipboard.writeText(data.url);
