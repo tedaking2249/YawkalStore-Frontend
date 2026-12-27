@@ -26,3 +26,13 @@
 
 .n-bar form.n-hide{visibility:hidden}
 @media(max-width:760px){.n-bar form.n-hide{display:none}}
+
+/* desktop search */
+.n-links a{white-space:nowrap}
+.n-bar form{min-width:220px}
+@media(min-width:761px) and (max-width:1365px){
+ .n-bar{flex-wrap:wrap}
+ .n-bar form{order:3;flex-basis:100%}
+ .n-bar form.n-hide{display:none}
+ .n-actions{margin-left:auto}
+}
