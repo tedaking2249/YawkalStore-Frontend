@@ -1,3 +1,4 @@
+import { AdminMenu, AdminTop } from "./AdminMenu";
 import { RepairsAdmin } from "./Repairs";
 import { Wrench } from "lucide-react";
 import DashboardPage from "./DashboardPage";
@@ -130,16 +131,12 @@ export default function AdminApp({ user, logout }) {
   const { pathname } = useLocation();
   const title = menu.find(m => m[0] === pathname)?.[1] || "Messages";
   return <div className="a-shell">
-    <nav className="a-side">
-      <strong><img className="mark" src="/logo.png" alt="" />Yawkal <em>Mobile</em></strong>
-      {menu.map(([to, label, Icon]) => <NavLink key={to} to={to} end><Icon size={19} /><span>{label}</span></NavLink>)}
-      <button onClick={logout}><LogOut size={19} /><span>Sign out</span></button>
-    </nav>
+    <AdminMenu logout={logout} />
     <div className="a-main">
-      <header className="a-top">{pathname === "/chat" ? <Link className="btn" to="/chats">Back to chats</Link> : <h1>{title}</h1>}<div style={{ display: "flex", gap: 10 }}><LangButton /><Dot text={user.name} /></div></header>
+      <AdminTop user={user} logout={logout} />
       <Routes>
         <Route path="/admin" element={<DashboardPage />} />
-        <Route path="/admin/listings" element={<ListingsPage />} />
+        <Route path="/admin/listings" element={<ListingsPage key={window.location.search} />} />
         <Route path="/admin/users" element={<UsersPage />} />
         <Route path="/admin/analytics" element={<Analytics />} />
         <Route path="/chats" element={<Chats user={user} />} />

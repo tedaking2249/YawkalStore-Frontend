@@ -133,7 +133,7 @@ function ListingForm({ item, done }) {
 
 
 export function ListingsPage() {
-  const [item, setItem] = useState(null);
+  const [item, setItem] = useState(() => new URLSearchParams(window.location.search).has("new") ? {} : null);
   const [q, setQ] = useState("");
   const [, setVersion] = useState(0);
   const toggleSold = async p => {

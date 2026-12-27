@@ -1,0 +1,20 @@
+.a-shell .db-actions{display:none}
+.a-shell .am-side a{position:relative}
+.am-badge{font:700 11px/18px system-ui;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#e11d48;color:#fff;text-align:center}
+.a-shell .am-side .am-badge{margin-left:auto}
+.am-tools{display:flex;gap:8px;align-items:center}
+.am-drop{position:relative}
+.am-drop>div{position:absolute;right:0;top:46px;z-index:20;min-width:170px;display:grid;padding:6px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #0f172a26}
+.a-shell .am-drop>div>a,.a-shell .am-drop>div>button{display:flex;gap:8px;align-items:center;padding:10px;border:0;border-radius:8px;background:none;text-align:left}
+.a-shell .am-drop>div>*:hover{background:var(--bg)}
+.a-shell .am-avatar{width:40px;height:40px;padding:0;border:0;border-radius:99px;background:var(--p);color:#fff;font-weight:700;text-transform:uppercase}
+.am-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.am-tabs a{display:flex;gap:6px;align-items:center;padding:10px 16px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
+.am-tabs a.active{color:var(--p);border-color:var(--p)}
+@media(max-width:760px){
+ .a-shell .a-side.am-side{justify-content:space-between;overflow:visible}
+ .a-shell .a-side.am-side a{flex:1 1 0;min-width:0;justify-content:center}
+ .a-shell .a-side.am-side button{display:none}
+ .a-shell .a-side.am-side .am-badge{position:absolute;top:2px;right:12%;margin:0}
+ .am-tabs a{flex:1;justify-content:center}
+}
